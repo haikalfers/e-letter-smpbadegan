@@ -1,0 +1,4 @@
+@extends('layout')
+@section('content')<h1>Pengaturan sekolah</h1><form method="post" enctype="multipart/form-data" action="{{ route('settings.update') }}">@csrf @method('PUT')
+@foreach(['school_name'=>'Nama sekolah','school_address'=>'Alamat sekolah','school_code'=>'Kode sekolah','city'=>'Kota','principal_name'=>'Nama kepala sekolah','principal_nip'=>'NIP kepala sekolah','principal_title'=>'Jabatan penandatangan','number_format'=>'Format nomor'] as $key=>$label)<label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,$settings[$key]??'') }}"></label>@endforeach<p>Token nomor: {kode}, {urut}, {kode_sekolah}, {bulan_romawi}, {tahun}.</p>
+<label>Kop surat (JPG/PNG, maksimal 2 MB)<input type="file" name="letterhead" accept="image/jpeg,image/png"></label>@if($settings['letterhead_path']??null)<p>Kop surat sudah terpasang.</p>@endif<button>Simpan pengaturan</button></form>@endsection

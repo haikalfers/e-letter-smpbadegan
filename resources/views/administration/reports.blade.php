@@ -1,0 +1,5 @@
+@extends('layout')
+@section('content')<h1>Rekap pengajuan</h1><form>@include('administration.dates')
+<label>Jenis surat<select name="type"><option value="">Semua</option>@foreach($types as $type)<option value="{{ $type->id }}" @selected(request('type')==$type->id)>{{ $type->name }}</option>@endforeach</select></label>
+<label>Status<select name="status"><option value="">Semua</option>@foreach(App\Enums\RequestStatus::cases() as $item)<option value="{{ $item->value }}" @selected(request('status')===$item->value)>{{ ucfirst(str_replace('_',' ',$item->value)) }}</option>@endforeach</select></label><button>Tampilkan</button> <button formaction="{{ route('reports.csv') }}">Ekspor CSV</button></form>
+<div class="table-wrap"><table><thead><tr><th>Tanggal pengajuan</th><th>Jenis surat</th><th>Status</th><th>Jumlah</th></tr></thead><tbody>@forelse($rows as $row)<tr><td>{{ $row->period }}</td><td>{{ $row->type_name }}</td><td>{{ ucfirst(str_replace('_',' ',$row->status)) }}</td><td>{{ $row->total }}</td></tr>@empty<tr><td colspan="4">Belum ada pengajuan dalam periode ini.</td></tr>@endforelse</tbody></table></div>{{ $rows->links() }}@endsection

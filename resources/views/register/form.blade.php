@@ -1,0 +1,7 @@
+@extends('layout')
+@section('content')<h1>{{ $title }}</h1><form method="post" enctype="multipart/form-data" action="{{ $record->exists?route($prefix.'.update',$record):route($prefix.'.store') }}">@csrf @if($record->exists) @method('PUT') @endif
+@foreach(['letter_number'=>'Nomor surat',$party=>$label,'subject'=>'Perihal','letter_date'=>'Tanggal surat'] as $key=>$text)<label>{{ $text }}<input name="{{ $key }}" type="{{ $key==='letter_date'?'date':'text' }}" value="{{ old($key,$record->$key) }}"></label>@endforeach
+@if($prefix==='incoming')<label>Tanggal diterima<input name="received_date" type="date" value="{{ old('received_date',$record->received_date) }}"></label>@endif
+<label>Catatan<textarea name="notes">{{ old('notes',$record->notes) }}</textarea></label><label>Pindaian surat (PDF/JPG/PNG, maksimal 2 MB)<input type="file" name="scan" accept=".jpg,.jpeg,.pdf,.png"></label><button>Simpan</button></form>
+@if($record->file_path)<a href="{{ route($prefix.'.download',$record) }}">Unduh berkas tersimpan</a>@endif
+@if($record->exists)<form method="post" action="{{ route($prefix.'.destroy',$record) }}" onsubmit="return confirm('Hapus catatan surat ini?')">@csrf @method('DELETE')<button>Hapus catatan</button></form>@endif @endsection

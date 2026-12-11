@@ -26,3 +26,5 @@ require __DIR__.'/users.php';
 require __DIR__.'/letters.php';
 
 require __DIR__.'/issue.php';
+
+require __DIR__.'/administration.php';
