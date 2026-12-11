@@ -7,6 +7,8 @@ use App\Http\Requests\RegisterLetterRequest;
 use App\Models\IncomingLetter;
 use App\Models\OutgoingLetter;
 use App\Services\PrivateFiles;
+use App\Services\LetterNumberService;
+use App\Services\LetterRenderService;
 use App\Services\SequenceService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -56,10 +58,23 @@ class RegisterLetterController extends Controller
 
     public function save(RegisterLetterRequest $request, ?int $record = null)
     {
-        $data = $request->safe()->except('scan');
+        $data = $request->safe()->except(['scan', 'classification_code']);
         $path = $request->file('scan') ? PrivateFiles::store($request->file('scan'), 'register') : null;
         try {
             $old = DB::transaction(function () use ($request, $data, $record, $path) {
+                if (! $this->incoming()) {
+                    $numbers = app(LetterNumberService::class);
+                    if (! $record && $request->boolean('automatic_number')) {
+                        [$data['letter_number']] = $numbers->allocate(
+                            $request->validated('classification_code'),
+                            app(LetterRenderService::class)->settings(),
+                            $request->date('letter_date')
+                        );
+                    } else {
+                        $numbers->lockRegister();
+                        $numbers->checkManual($data['letter_number'], $record);
+                    }
+                }
                 $model = $record ? $this->model()->lockForUpdate()->findOrFail($record) : $this->model();
                 $old = $path ? $model->file_path : null;
                 if ($path) {

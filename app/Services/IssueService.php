@@ -29,7 +29,7 @@ class IssueService
             $this->workflow->transition($letter, RequestStatus::Selesai, $actor, null, function ($locked) use ($actor, $path) {
                 $settings = $this->render->settings();
                 $date = now();
-                [$number,$sequence] = $this->numbers->allocate($locked->letterType, $settings, $date);
+                [$number,$sequence] = $this->numbers->allocate($locked->letterType->code, $settings, $date);
                 $snapshot = $this->render->snapshot($locked, $number, $date, $settings);
                 $this->writePdf($snapshot, $path);
                 $locked->fill(['letter_number' => $number, 'letter_sequence' => $sequence, 'issued_at' => $date, 'issued_by' => $actor->id, 'rendered_content' => $snapshot, 'pdf_path' => $path]);

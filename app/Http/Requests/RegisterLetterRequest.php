@@ -16,6 +16,12 @@ class RegisterLetterRequest extends FormRequest
         if ($incoming) {
             $rules['received_date'] = 'required|date_format:Y-m-d';
         } else {
+            if ($this->routeIs('outgoing.store') && $this->boolean('automatic_number')) {
+                unset($rules['letter_number']);
+                $rules['classification_code'] = 'required|string|max:20';
+                return $rules;
+            }
+            $rules['letter_number'][] = Rule::unique('letter_requests', 'letter_number');
             $rules['letter_number'][] = Rule::unique('outgoing_letters')->ignore((int) $this->route('record'));
         }
 

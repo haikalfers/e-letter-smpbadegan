@@ -9,12 +9,17 @@ class SequenceService
 {
     public function next(string $scope, int $year): int
     {
-        throw_unless(DB::transactionLevel() > 0, \LogicException::class);
-        $key = compact('scope', 'year');
-        NumberSequence::upsert([$key + ['last_number' => 0]], ['scope', 'year'], ['scope']);
-        $row = NumberSequence::where($key)->lockForUpdate()->firstOrFail();
+        $row = $this->lock($scope, $year);
         $row->increment('last_number');
 
         return (int) $row->last_number;
+    }
+
+    public function lock(string $scope, int $year): NumberSequence
+    {
+        throw_unless(DB::transactionLevel() > 0, \LogicException::class);
+        $key = compact('scope', 'year');
+        NumberSequence::upsert([$key + ['last_number' => 0]], ['scope', 'year'], ['scope']);
+        return NumberSequence::where($key)->lockForUpdate()->firstOrFail();
     }
 }

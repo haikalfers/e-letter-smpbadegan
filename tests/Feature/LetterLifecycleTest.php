@@ -87,6 +87,20 @@ class LetterLifecycleTest extends TestCase
         $this->actingAs($this->admin)->get(route('attachments.show', $file))->assertDownload();
     }
 
+    public function test_outgoing_and_issued_letters_share_numbers_and_skip_manual_reservations(): void
+    {
+        $letter = $this->submit();
+        $this->travelTo(Carbon::parse('2026-12-11'));
+        $this->actingAs($this->admin);
+        $data = ['letter_date'=>'2026-12-11','subject'=>'Agenda','destination'=>'Sekolah'];
+        $this->post(route('outgoing.store'), $data + ['automatic_number'=>1,'classification_code'=>'SA'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('outgoing_letters',['letter_number'=>'SA/001//XII/2026']);
+        $this->post(route('outgoing.store'), $data + ['letter_number'=>'SA/002//XII/2026'])->assertSessionHasNoErrors();
+        $this->post(route('letters.issue',$letter),['confirmed'=>1])->assertSessionHasNoErrors();
+        $this->assertSame('SA/003//XII/2026', $letter->fresh()->letter_number);
+        $this->post(route('outgoing.store'), $data + ['letter_number'=>$letter->fresh()->letter_number])->assertSessionHasErrors('letter_number');
+    }
+
     public function test_revisions_transitions_and_terminal_states(): void
     {
         $letter = $this->submit();
