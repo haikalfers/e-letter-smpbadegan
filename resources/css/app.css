@@ -1,9 +1,30 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@layer base {
+body { @apply bg-stone-50 text-slate-800 antialiased; }
+header { @apply flex items-center justify-between bg-emerald-950 text-white px-6 py-5; }
+.shell { @apply mx-auto flex max-w-7xl gap-8 p-5; }
+.drawer { @apply w-52 shrink-0; }
+summary { @apply font-bold text-emerald-900 cursor-pointer py-3; }
+nav { @apply grid gap-1; }
+nav a, nav span { @apply rounded px-3 py-2; }
+nav span { @apply text-slate-400; }
+a { @apply text-emerald-800 underline underline-offset-4; }
+nav a { @apply no-underline hover:bg-emerald-50; }
+[aria-current=page] { @apply font-semibold bg-emerald-100; }
+main { @apply min-w-0 flex-1 space-y-5; }
+h1 { @apply text-3xl font-bold tracking-tight; }
+h2 { @apply text-xl font-semibold; }
+form, section, article { @apply space-y-3; }
+label { @apply block font-medium; }
+input:not([type=checkbox]), select, textarea { @apply block w-full max-w-xl rounded border border-slate-300 bg-white p-2; }
+button, .button { @apply inline-block rounded bg-emerald-800 px-4 py-2 text-white no-underline hover:bg-emerald-900; }
+table { @apply w-full border-collapse bg-white text-left; }
+th,td { @apply p-3 border-b; }
+.table-wrap { @apply overflow-x-auto; }
+[role=alert] { @apply rounded bg-red-50 p-4 text-red-900; }
+[role=status] { @apply rounded bg-emerald-50 p-4 text-emerald-900; }
+@media(max-width:720px){.shell{@apply block;} .drawer{@apply mb-5 w-full;} .drawer[open] nav{@apply fixed inset-x-4 top-28 z-20 max-h-[70vh] overflow-auto rounded bg-white p-4 shadow-xl;} }
 }
