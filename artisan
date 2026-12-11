@@ -4,6 +4,13 @@
 use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Input\ArgvInput;
 
+if (PHP_OS_FAMILY === 'Windows' && PHP_VERSION_ID < 80300) {
+    $php = require __DIR__.'/bootstrap/windows-php.php';
+    putenv('PATH='.dirname($php).PATH_SEPARATOR.getenv('PATH'));
+    $process = proc_open([$php, __FILE__, ...array_slice($argv, 1)], [STDIN, STDOUT, STDERR], $pipes);
+    exit(is_resource($process) ? proc_close($process) : 1);
+}
+
 define('LARAVEL_START', microtime(true));
 
 // Register the Composer autoloader...

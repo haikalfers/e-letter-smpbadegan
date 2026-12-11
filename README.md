@@ -6,6 +6,20 @@ Aplikasi Tata Usaha untuk menerima pengajuan siswa dan guru, mencatat proses ver
 
 Gunakan PHP 8.3 atau lebih baru yang didukung Laravel 13, Composer 2, MySQL 8 dan Node.js 22.12+ untuk membangun aset. Aktifkan PDO MySQL, DOM/XML, mbstring, fileinfo, openssl dan GD. PHPUnit lokal juga memerlukan PDO SQLite. Pastikan PHP di terminal, proses web, dan tugas terjadwal memakai versi yang kompatibel. Hosting dengan PHP 8.2 saja perlu ditingkatkan sebelum instalasi.
 
+### PHP untuk terminal Windows
+
+Jika PHP bawaan terminal berasal dari XAMPP 8.2, jalankan `php artisan` seperti biasa. Di Windows, Artisan proyek memilih PHP Laragon yang kompatibel sebelum memuat Composer. Untuk lokasi instalasi khusus, tetapkan `$env:ESURAT_PHP_BINARY` ke lokasi lengkap `php.exe` versi 8.3+.
+
+Untuk menjalankan Composer dan alat CLI lain dengan PHP proyek, jalankan dari direktori proyek di PowerShell:
+
+```powershell
+$projectPhp = php -r "echo require 'bootstrap/windows-php.php';"
+if ($LASTEXITCODE -eq 0) { $env:Path = (Split-Path $projectPhp) + ';' + $env:Path }
+composer check-platform-reqs
+```
+
+Pilihan PATH ini berlaku selama sesi terminal tersebut. Untuk akses lewat Apache atau IIS, pilih PHP 8.3+ pada konfigurasi server web.
+
 ## Instalasi lokal
 
 1. Pilih branch `dev`, pasang dependensi dengan `composer install` dan `npm ci`.
