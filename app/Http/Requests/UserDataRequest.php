@@ -7,6 +7,18 @@ use Illuminate\Validation\Rule;
 
 class UserDataRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (! $this->route('user') && ! $this->filled('username')) {
+            $identifier = match ($this->input('role')) {
+                'siswa' => $this->input('nis'),
+                'guru' => $this->input('nip'),
+                default => null,
+            };
+            $this->merge(['username' => $identifier]);
+        }
+    }
+
     public function rules(): array
     {
         $account = $this->route('user');

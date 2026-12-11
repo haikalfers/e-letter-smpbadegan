@@ -56,7 +56,7 @@ class UserController extends Controller
     private function save(UserDataRequest $request, User $user)
     {
         $data = $request->validated();
-        $password = $user->exists ? null : Str::password(14);
+        $password = $user->exists ? null : AccountPassword::generate();
         DB::transaction(function () use ($data, $user, $password) {
             $user->fill(Arr::only($data, ['name', 'username', 'email', 'role']));
             if ($password) {

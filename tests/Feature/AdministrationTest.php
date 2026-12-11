@@ -64,6 +64,26 @@ class AdministrationTest extends TestCase
         $this->assertFalse($user->fresh()->is_active);
     }
 
+    public function test_school_ids_default_to_usernames_and_temporary_passwords_are_readable(): void
+    {
+        $this->actingAs(User::factory()->create(['role'=>'admin']));
+        foreach (['siswa'=>'nis','guru'=>'nip'] as $role=>$field) {
+            $identity = $role === 'siswa' ? '00123' : '00987';
+            $this->post(route('users.store'),['role'=>$role,'name'=>'Contoh',$field=>$identity])->assertSessionHasNoErrors();
+            $user = User::where('username',$identity)->firstOrFail();
+            $pattern = '/^(?=.*[A-Za-z])(?=.*[2-9])[A-HJ-NP-Za-km-z2-9]{10}$/';
+            $initial = substr(session('status'),strlen('Kata sandi awal: '));
+            $this->assertMatchesRegularExpression($pattern,$initial);
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check($initial,$user->password));
+            $this->post(route('users.reset',$user))->assertRedirect();
+            $temporary = substr(session('status'),strlen('Kata sandi sementara: '));
+            $this->assertMatchesRegularExpression($pattern,$temporary);
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check($temporary,$user->fresh()->password));
+        }
+        $this->post(route('users.store'),['role'=>'guru','username'=>'manual','name'=>'Guru','nip'=>'00234'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users',['username'=>'manual']);
+    }
+
     public function test_admin_can_build_a_type_and_file_on_behalf_of_a_teacher(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
