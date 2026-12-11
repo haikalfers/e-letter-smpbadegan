@@ -22,3 +22,5 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 });
 
 require __DIR__.'/users.php';
+
+require __DIR__.'/letters.php';
