@@ -20,3 +20,5 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('admin', DashboardController::class)->middleware('role:admin')->name('admin.dashboard');
     Route::get('beranda', DashboardController::class)->middleware('role:guru,siswa')->name('home');
 });
+
+require __DIR__.'/users.php';
