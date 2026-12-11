@@ -5,6 +5,11 @@
 <label>Pemohon<select name="target_role">@foreach(['siswa','guru','semua'] as $role)<option @selected(old('target_role',$type->target_role)===$role)>{{ $role }}</option>@endforeach</select></label>
 @foreach(['is_active'=>'Aktif','requires_attachment'=>'Wajib melampirkan berkas'] as $key=>$label)<label><input type="checkbox" name="{{ $key }}" value="1" @checked(old($key,$type->$key))> {{ $label }}</label>@endforeach
 <livewire:field-builder :fields="old('fields_schema',$type->fields_schema ?? [])" />
+<details><summary>Panduan template</summary>
+<p>Format teks: [b]tebal[/b], [i]miring[/i], [u]garis bawah[/u], [tengah]rata tengah[/tengah].</p>
+@verbatim<p>Data tersedia: {{nama}}, {{username}}, {{nis}}, {{nisn}}, {{nip}}, {{kelas}}, {{jabatan}}, {{nomor_surat}}, {{tanggal_surat}}, {{kota}}, {{nama_kepsek}}, {{nip_kepsek}}, {{jabatan_kepsek}}.</p>
+<p>Gunakan kunci isian formulir di dalam kurung kurawal ganda, misalnya {{tanggal_izin}}.</p>@endverbatim
+</details>
 <label>Isi template<textarea name="template" rows="10">{{ old('template',$type->template) }}</textarea></label>
 <button type="submit" formaction="{{ route('types.preview',$type->exists?$type:[]) }}" formtarget="_blank">Pratinjau draf</button> <button>Simpan jenis surat</button></form>
 @if($type->exists)

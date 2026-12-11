@@ -5,14 +5,25 @@ namespace App\Services;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\SchoolSetting;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Log;
 
 class LetterRenderService
 {
-    public function body(string $template, array $values): string
+    public function body(string $template, array $values, array $fields = []): string
     {
-        $escaped = e($template);
+        foreach ($fields as $field) {
+            $key = $field['key'];
+            $value = $values[$key] ?? null;
+            if ($field['type'] === 'date' && is_string($value) && Carbon::canBeCreatedFromFormat($value, 'Y-m-d')) {
+                $values[$key] = Carbon::createFromFormat('Y-m-d', $value)->locale('id')->translatedFormat('j F Y');
+            }
+        }
+        $escaped = strtr(e($template), [
+            '[b]' => '<b>', '[/b]' => '</b>', '[i]' => '<i>', '[/i]' => '</i>',
+            '[u]' => '<u>', '[/u]' => '</u>', '[tengah]' => '<div style="text-align:center">', '[/tengah]' => '</div>',
+        ]);
         $body = preg_replace_callback('/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/', function ($match) use ($values) {
             $key = $match[1];
             if (! array_key_exists($key, $values)) {
@@ -37,7 +48,7 @@ class LetterRenderService
             'nisn' => $owner->studentProfile?->nisn, 'kelas' => $owner->studentProfile?->class_name, 'nip' => $owner->teacherProfile?->nip,
             'jabatan' => $owner->teacherProfile?->position, 'nomor_surat' => $number, 'tanggal_surat' => $date->locale('id')->translatedFormat('j F Y'),
             'kota' => $settings['city'] ?? '', 'nama_kepsek' => $settings['principal_name'] ?? '', 'nip_kepsek' => $settings['principal_nip'] ?? '', 'jabatan_kepsek' => $settings['principal_title'] ?? ''];
-        $body = $this->body($letter->letterType->template, $values + $letter->form_data);
+        $body = $this->body($letter->letterType->template, $values + $letter->form_data, $letter->submitted_fields ?? $letter->letterType->fields_schema);
         $letterhead = empty($settings['letterhead_path']) ? null : 'letterhead:'.$settings['letterhead_path'];
 
         return view('letters.snapshot', compact('body', 'values', 'settings', 'letterhead'))->render();
@@ -52,6 +63,6 @@ class LetterRenderService
             };
         }
 
-        return $this->body($type->template,$values);
+        return $this->body($type->template, $values, $type->fields_schema);
     }
 }

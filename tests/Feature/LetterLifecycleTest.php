@@ -127,6 +127,19 @@ class LetterLifecycleTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'letter.reissued', 'subject_id' => $letter->id]);
     }
 
+    public function test_preview_formats_submitted_dates_and_only_interprets_template_tags(): void
+    {
+        $letter = $this->submit();
+        $letter->update(['submitted_fields'=>[['key'=>'day','type'=>'date'], ['key'=>'text','type'=>'text']],
+            'form_data'=>['day'=>'2026-12-11','text'=>'<script>x</script><b>v</b>[i]v[/i]']]);
+        $this->type->update(['template'=>'[tengah][b]{{day}}[/b][/tengah][i]i[/i][u]u[/u]<script>a</script><b>b</b>{{text}}']);
+        $this->actingAs($this->admin)->get(route('letters.preview',$letter))->assertOk()
+            ->assertSee('<div style="text-align:center"><b>11 Desember 2026</b></div><i>i</i><u>u</u>', false)
+            ->assertSee('&lt;script&gt;a&lt;/script&gt;&lt;b&gt;b&lt;/b&gt;', false)
+            ->assertSee('&lt;script&gt;x&lt;/script&gt;&lt;b&gt;v&lt;/b&gt;[i]v[/i]', false);
+        $this->get(route('types.edit',$this->type))->assertSee('{{tanggal_surat}}')->assertSee('[tengah]');
+    }
+
     public function test_template_values_are_escaped_and_unknown_keys_logged(): void
     {
         Log::shouldReceive('notice')->once()->with('Unknown letter placeholder', ['key' => 'missing']);
