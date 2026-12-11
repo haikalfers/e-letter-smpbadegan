@@ -82,6 +82,33 @@ class AdministrationTest extends TestCase
         $this->get(route('reports.csv'))->assertDownload('rekap-surat.csv');
     }
 
+    public function test_agenda_identity_survives_date_edits_and_cancellation_preserves_records_and_files(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = User::factory()->create(['role'=>'admin']);
+        $this->actingAs($admin);
+        foreach (['incoming'=>IncomingLetter::class, 'outgoing'=>\App\Models\OutgoingLetter::class] as $prefix=>$class) {
+            $data = ['letter_number'=>'123','letter_date'=>'2026-12-11','subject'=>'Surat',
+                'sender'=>'Sekolah','received_date'=>'2026-12-11','destination'=>'Sekolah'];
+            $this->post(route($prefix.'.store'),$data + ['scan'=>\Illuminate\Http\UploadedFile::fake()->image('scan.jpg')])->assertSessionHasNoErrors();
+            $letter = $class::firstOrFail();
+            $data['received_date']='2027-01-01';
+            $this->put(route($prefix.'.update',$letter),$data)->assertSessionHasNoErrors();
+            if ($prefix==='incoming') {
+                $this->assertEquals([2026,1],[$letter->fresh()->year,$letter->fresh()->agenda_number]);
+            }
+            $this->delete(route($prefix.'.destroy',$letter))->assertRedirect();
+            $this->delete(route($prefix.'.destroy',$letter))->assertRedirect();
+            $this->assertTrue((bool)$letter->fresh()->is_cancelled);
+            $this->put(route($prefix.'.update',$letter),$data)->assertStatus(409);
+            $this->get(route($prefix.'.download',$letter))->assertDownload();
+            $this->get(route($prefix.'.index'))->assertSee('Dibatalkan');
+            foreach (['created','updated','cancelled'] as $action) {
+                $this->assertEquals(1, \App\Models\ActivityLog::where(['subject_id'=>$letter->id,'subject_type'=>$class,'actor_id'=>$admin->id,'action'=>'register.'.$action])->count());
+            }
+        }
+    }
+
     public function test_register_numbers_and_downloads_are_scoped_to_admin(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));

@@ -6,6 +6,7 @@ use App\Http\Requests\FilterRequest;
 use App\Http\Requests\RegisterLetterRequest;
 use App\Models\IncomingLetter;
 use App\Models\OutgoingLetter;
+use App\Services\Audit;
 use App\Services\PrivateFiles;
 use App\Services\LetterNumberService;
 use App\Services\LetterRenderService;
@@ -76,21 +77,21 @@ class RegisterLetterController extends Controller
                     }
                 }
                 $model = $record ? $this->model()->lockForUpdate()->findOrFail($record) : $this->model();
+                abort_if($model->is_cancelled, 409, 'Surat sudah dibatalkan.');
                 $old = $path ? $model->file_path : null;
                 if ($path) {
                     $model->file_path = $path;
                 }
                 if (! $model->exists) {
                     $model->created_by = $request->user()->id;
-                }
-                if ($this->incoming()) {
-                    $year = (int) substr($data['received_date'], 0, 4);
-                    if ((int) $model->year !== $year) {
+                    if ($this->incoming()) {
+                        $year = (int) substr($data['received_date'], 0, 4);
                         $model->year = $year;
                         $model->agenda_number = app(SequenceService::class)->next('incoming', $year);
                     }
                 }
                 $model->fill($data)->save();
+                Audit::record($record ? 'register.updated' : 'register.created', $model);
 
                 return $old;
             });
@@ -113,14 +114,14 @@ class RegisterLetterController extends Controller
 
     public function destroy(int $record)
     {
-        $path = DB::transaction(function () use ($record) {
+        DB::transaction(function () use ($record) {
             $model = $this->model()->lockForUpdate()->findOrFail($record);
-            $model->delete();
-
-            return $model->file_path;
+            if (! $model->is_cancelled) {
+                $model->update(['is_cancelled' => true]);
+                Audit::record('register.cancelled', $model);
+            }
         });
-        PrivateFiles::discard([$path]);
 
-        return redirect()->route($this->context()['prefix'].'.index')->with('status','Catatan surat dihapus.');
+        return redirect()->route($this->context()['prefix'].'.index')->with('status','Surat dibatalkan.');
     }
 }
