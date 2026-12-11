@@ -7,7 +7,6 @@ use App\Models\LetterType;
 use App\Models\SchoolSetting;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class LetterRenderService
 {
@@ -39,11 +38,7 @@ class LetterRenderService
             'jabatan' => $owner->teacherProfile?->position, 'nomor_surat' => $number, 'tanggal_surat' => $date->locale('id')->translatedFormat('j F Y'),
             'kota' => $settings['city'] ?? '', 'nama_kepsek' => $settings['principal_name'] ?? '', 'nip_kepsek' => $settings['principal_nip'] ?? '', 'jabatan_kepsek' => $settings['principal_title'] ?? ''];
         $body = $this->body($letter->letterType->template, $values + $letter->form_data);
-        $letterhead = null;
-        if ($path = $settings['letterhead_path'] ?? null) {
-            $disk = Storage::disk('local');
-            $letterhead = 'data:'.$disk->mimeType($path).';base64,'.base64_encode($disk->get($path));
-        }
+        $letterhead = empty($settings['letterhead_path']) ? null : 'letterhead:'.$settings['letterhead_path'];
 
         return view('letters.snapshot', compact('body', 'values', 'settings', 'letterhead'))->render();
     }

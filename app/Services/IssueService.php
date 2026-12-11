@@ -17,6 +17,7 @@ class IssueService
 
     private function writePdf(string $snapshot, string $path): void
     {
+        $snapshot = Letterhead::resolve($snapshot);
         $pdf = Pdf::loadView('letters.pdf', compact('snapshot'))->setPaper('a4')->setOption('isRemoteEnabled', false);
         throw_unless(Storage::disk('local')->put($path, $pdf->output()), \RuntimeException::class, 'PDF gagal disimpan.');
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\IssueRequest;
 use App\Models\LetterRequest;
 use App\Services\IssueService;
+use App\Services\Letterhead;
 use App\Services\LetterRenderService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,7 @@ class IssueController extends Controller
         abort_unless(in_array($letter->status->value, ['diajukan', 'diproses']), 409);
         $snapshot = $render->snapshot($letter, '[Nomor saat terbit]', now(), $render->settings());
 
-        return view('letters.preview', compact('letter', 'snapshot'));
+        return view('letters.preview', ['letter' => $letter, 'snapshot' => Letterhead::resolve($snapshot)]);
     }
 
     public function issue(IssueRequest $request, LetterRequest $letter, IssueService $service)

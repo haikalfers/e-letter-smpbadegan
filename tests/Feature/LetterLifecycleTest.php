@@ -46,6 +46,31 @@ class LetterLifecycleTest extends TestCase
         return LetterRequest::latest('id')->firstOrFail();
     }
 
+    public function test_letterhead_versions_are_resized_retained_and_resolved_for_output(): void
+    {
+        $letter = $this->submit();
+        $settings = ['school_name' => 'Sekolah', 'school_code' => 'SMP', 'number_format' => '{urut}/{tahun}'];
+        $this->actingAs($this->admin)->put(route('settings.update'), $settings + [
+            'letterhead' => UploadedFile::fake()->image('kop.png', 2000, 400),
+        ])->assertSessionHasNoErrors();
+        $path = app(LetterRenderService::class)->settings()['letterhead_path'];
+        $bytes = Storage::disk('local')->get($path);
+        [$width, $height, $format] = getimagesizefromstring($bytes);
+        $this->assertSame([1400, 280, IMAGETYPE_JPEG], [$width, $height, $format]);
+        $this->get(route('letters.preview', $letter))->assertSee('data:image/jpeg;base64,', false);
+        $this->post(route('letters.issue', $letter), ['confirmed'=>1])->assertSessionHasNoErrors();
+        $snapshot = $letter->refresh()->rendered_content;
+        $this->assertStringContainsString($path, $snapshot);
+        $this->assertStringNotContainsString('base64,', $snapshot);
+        $this->put(route('settings.update'), $settings + ['letterhead' => UploadedFile::fake()->image('baru.jpg')])->assertSessionHasNoErrors();
+        Storage::disk('local')->assertExists($path);
+        $this->post(route('letters.reissue', $letter))->assertSessionHasNoErrors();
+        $legacy = str_replace('letterhead:'.$path, 'data:image/jpeg;base64,'.base64_encode($bytes), $snapshot);
+        LetterRequest::whereKey($letter->id)->update(['rendered_content' => $legacy]);
+        $this->post(route('letters.reissue', $letter))->assertRedirect();
+        $this->assertStringStartsWith('%PDF-', Storage::disk('local')->get($letter->fresh()->pdf_path));
+    }
+
     public function test_dynamic_validation_role_scope_and_attachment_access(): void
     {
         $this->actingAs($this->student)->post(route('requests.store'), ['letter_type_id' => $this->type->id, 'data' => ['keperluan' => 'Lain']])
