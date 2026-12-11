@@ -101,6 +101,18 @@ class LetterLifecycleTest extends TestCase
         $this->post(route('outgoing.store'), $data + ['letter_number'=>$letter->fresh()->letter_number])->assertSessionHasErrors('letter_number');
     }
 
+    public function test_report_csv_has_a_utf8_bom_and_semicolon_separated_rows(): void
+    {
+        $this->submit();
+        $this->type->update(['name'=>"Surat; Kelas \u{00C9}"]);
+        $response = $this->actingAs($this->admin)->get(route('reports.csv'))->assertOk();
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $lines = explode("\n", trim(substr($csv, 3)));
+        $this->assertSame(['Tanggal','Jenis surat','Status','Jumlah'], str_getcsv($lines[0], ';', '"', ''));
+        $this->assertSame([now()->toDateString(),$this->type->name,'diajukan','1'], str_getcsv($lines[1], ';', '"', ''));
+    }
+
     public function test_revisions_transitions_and_terminal_states(): void
     {
         $letter = $this->submit();

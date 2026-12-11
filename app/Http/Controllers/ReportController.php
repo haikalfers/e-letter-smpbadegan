@@ -22,10 +22,11 @@ class ReportController extends Controller
         if ($request->routeIs('reports.csv')) {
             return response()->streamDownload(function () use ($query) {
                 $file = fopen('php://output', 'w');
-                fputcsv($file, ['Tanggal', 'Jenis surat', 'Status', 'Jumlah'], ',', '"', '');
+                fwrite($file, "\xEF\xBB\xBF");
+                fputcsv($file, ['Tanggal', 'Jenis surat', 'Status', 'Jumlah'], ';', '"', '');
                 foreach ($query->cursor() as $row) {
                     $name = preg_match('/^[\s]*[=+@-]/u', $row->type_name) ? "'".$row->type_name : $row->type_name;
-                    fputcsv($file, [$row->period, $name, str_replace('_', ' ', $row->status), $row->total], ',', '"', '');
+                    fputcsv($file, [$row->period, $name, str_replace('_', ' ', $row->status), $row->total], ';', '"', '');
                 }
                 fclose($file);
             }, 'rekap-surat.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
