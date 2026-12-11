@@ -1,0 +1,1 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><style>@page { margin: 25mm 22mm; } body { font-family: "DejaVu Sans", sans-serif; font-size: 11pt; color:#111; }</style></head><body>{!! $snapshot !!}</body></html>
