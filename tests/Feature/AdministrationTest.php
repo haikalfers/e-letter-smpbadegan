@@ -15,6 +15,39 @@ class AdministrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_creation_requires_confirmation_and_cli_reset_targets_admins_only(): void
+    {
+        $actor = User::factory()->create(['role'=>'admin']);
+        $data = ['name'=>'TU Baru','username'=>'tu-baru','role'=>'admin'];
+        $this->actingAs($actor)->post(route('users.store'),$data)->assertSee('Konfirmasi akun admin');
+        $this->assertDatabaseMissing('users',['username'=>'tu-baru']);
+        $this->post(route('users.store'),$data + ['confirm_admin'=>1,'current_password'=>'salah'])->assertSessionHasErrors('current_password');
+        $this->post(route('users.store'),$data + ['confirm_admin'=>1,'current_password'=>'password'])->assertSessionHasNoErrors();
+        $new = User::where('username','tu-baru')->firstOrFail();
+        $this->assertDatabaseHas('activity_logs',['actor_id'=>$actor->id,'subject_id'=>$new->id,'action'=>'user.admin_created']);
+        $new->update(['must_change_password'=>false]);
+        $this->assertSame(0, \Illuminate\Support\Facades\Artisan::call('user:reset-admin',['username'=>'tu-baru']));
+        $password = trim(substr(\Illuminate\Support\Facades\Artisan::output(),strlen('Kata sandi sementara: ')));
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($password,$new->fresh()->password));
+        $this->assertTrue($new->fresh()->must_change_password);
+        $student = User::factory()->create();
+        $this->artisan('user:reset-admin',['username'=>$student->username])->assertFailed();
+        $this->actingAs($student)->post(route('users.store'),$data)->assertForbidden();
+    }
+
+    public function test_deleted_tab_restores_the_same_school_identity(): void
+    {
+        $student = User::factory()->create(['username'=>'100']);
+        $student->studentProfile()->create(['nis'=>'100']);
+        $this->actingAs(User::factory()->create(['role'=>'admin']))->delete(route('users.destroy',$student))->assertRedirect();
+        Livewire::test(UserTable::class)->set('role','deleted')->assertSee($student->name)->assertSee('Pulihkan');
+        $this->post(route('users.restore',$student->id))->assertRedirect();
+        $this->assertSame('100',$student->fresh()->username);
+        $this->assertSame('100',$student->fresh()->studentProfile->nis);
+        $this->assertFalse($student->fresh()->trashed());
+        $this->assertDatabaseHas('activity_logs',['action'=>'user.restored','subject_id'=>$student->id]);
+    }
+
     public function test_admin_can_open_modules_manage_accounts_and_filter_users(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));

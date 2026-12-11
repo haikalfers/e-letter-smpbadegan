@@ -12,11 +12,14 @@ class UserDataRequest extends FormRequest
         $account = $this->route('user');
         $role = $account?->role->value ?? $this->input('role');
         $rules = [
-            'role' => ['required', Rule::in($account ? [$account->role->value] : ['siswa', 'guru'])],
+            'role' => ['required', Rule::in($account ? [$account->role->value] : ['siswa', 'guru', 'admin'])],
             'username' => ['required', 'string', 'max:50', Rule::unique('users')->ignore($account?->id)],
             'name' => 'required|string|max:100',
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($account?->id)],
         ];
+        if ($role === 'admin' && ! $account && $this->boolean('confirm_admin')) {
+            $rules['current_password'] = 'required|current_password';
+        }
         $fields = config('profiles.'.$role, []);
         foreach (array_keys($fields) as $field) {
             $rules[$field] = 'nullable|string|max:255';
@@ -26,7 +29,7 @@ class UserDataRequest extends FormRequest
             $rules['nisn'] = ['nullable', 'string', 'max:50', Rule::unique('student_profiles')->ignore($account?->studentProfile?->id)];
             $rules['birth_date'] = 'nullable|date';
             $rules['gender'] = 'nullable|in:L,P';
-        } else {
+        } elseif ($role === 'guru') {
             $rules['nip'] = ['nullable', 'string', 'max:50', Rule::unique('teacher_profiles')->ignore($account?->teacherProfile?->id)];
         }
 

@@ -26,9 +26,9 @@ class UserTable extends Component
 
     public function render()
     {
-        abort_unless(auth()->user()?->role === Role::Admin && in_array($this->role, ['guru', 'siswa'], true), 403);
+        abort_unless(auth()->user()?->role === Role::Admin && in_array($this->role, ['guru', 'siswa', 'deleted'], true), 403);
         $term = '%'.$this->search.'%';
-        $users = User::with(['studentProfile', 'teacherProfile'])->where('role', $this->role)
+        $users = User::with(['studentProfile', 'teacherProfile'])->when($this->role === 'deleted', fn ($q) => $q->onlyTrashed()->whereIn('role', ['siswa','guru']), fn ($q) => $q->where('role', $this->role))
             ->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('username', 'like', $term)
                 ->orWhereHas('studentProfile', fn ($p) => $p->where('nis', 'like', $term))
                 ->orWhereHas('teacherProfile', fn ($p) => $p->where('nip', 'like', $term)))
