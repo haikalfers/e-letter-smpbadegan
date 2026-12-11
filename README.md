@@ -1,22 +1,72 @@
 # E-Surat SMPN 1 Badegan
 
-Proyek layanan persuratan Tata Usaha SMPN 1 Badegan. Tahap persiapan menyediakan halaman awal, konfigurasi Indonesia, serta dependensi untuk pengembangan autentikasi, formulir dan penerbitan surat.
+Aplikasi Tata Usaha untuk menerima pengajuan siswa dan guru, mencatat proses verifikasi, menerbitkan surat bernomor dalam PDF, serta mengelola agenda dan rekap sekolah. Antarmuka memakai Blade, Tailwind dan Livewire. Dokumen disimpan di penyimpanan privat.
 
-## Menjalankan proyek
+## Kebutuhan
 
-Siapkan PHP 8.3+ dengan ekstensi Laravel dan PDO MySQL, Composer 2, MySQL 8, serta Node.js 22.12+ dengan npm. Pada Windows dengan beberapa instalasi PHP, periksa `php -v` dan `composer -V` agar keduanya memakai PHP yang sesuai.
+Gunakan PHP 8.3 atau lebih baru yang didukung Laravel 13, Composer 2, MySQL 8 dan Node.js 22.12+ untuk membangun aset. Aktifkan PDO MySQL, DOM/XML, mbstring, fileinfo, openssl dan GD. PHPUnit lokal juga memerlukan PDO SQLite. Pastikan PHP di terminal, proses web, dan tugas terjadwal memakai versi yang kompatibel. Hosting dengan PHP 8.2 saja perlu ditingkatkan sebelum instalasi.
 
-1. Jalankan `composer install` dan `npm ci` di direktori proyek.
-2. Salin `.env.example` menjadi `.env`. Buat database MySQL khusus proyek dan pengguna yang dapat melakukan migrasi di database tersebut. Sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` dan `DB_PASSWORD`.
-3. Jalankan `php artisan key:generate`, `php artisan migrate --seed` dan `npm run build`.
-4. Jalankan `php artisan serve`, lalu buka http://127.0.0.1:8000.
+## Instalasi lokal
 
-## Verifikasi
+1. Pilih branch `dev`, pasang dependensi dengan `composer install` dan `npm ci`.
+2. Salin `.env.example` menjadi `.env`. Contoh PowerShell: `Copy-Item .env.example .env`.
+3. Buat database MySQL khusus, misalnya `e_surat_badegan`, beserta akun database yang memiliki izin pada database tersebut. Atur `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
+4. Tetapkan `ADMIN_PASSWORD` ke rahasia acak minimal 8 karakter sebelum seeding pertama. Apit dengan tanda kutip jika berisi karakter khusus. Pertahankan `APP_ENV=local` hanya untuk pengembangan.
+5. Jalankan perintah berikut dari direktori proyek.
 
-Jalankan `php artisan test` untuk menguji aplikasi dengan konfigurasi pengujian terisolasi. Untuk memeriksa migrasi dari awal, arahkan koneksi MySQL ke database uji khusus lalu jalankan `php artisan migrate:fresh --seed`. Perintah ini menghapus semua tabel pada database tujuan.
+```sh
+php artisan key:generate
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-## Acuan pengembangan
+Buka http://127.0.0.1:8000 dan masuk dengan nama pengguna `admin`. Ganti kata sandi saat diminta. Seeder lokal menyediakan siswa `10001`, guru `20001`, dan tiga jenis surat contoh. Kedua akun contoh memakai nilai awal `ADMIN_PASSWORD`. Seeder yang dijalankan ulang mempertahankan kata sandi akun yang sudah ada. Seeder produksi hanya menyiapkan admin dan pengaturan sekolah.
 
-- [PRD v1.0](docs/PRD-v1.0.md) memuat kebutuhan dan urutan pengerjaan. Persetujuan sekolah masih tertunda.
-- [Asumsi](ASSUMPTIONS.md) mencatat keputusan sementara untuk fondasi aplikasi.
-- [Daftar kebutuhan dokumen sekolah](docs/kebutuhan-dokumen.md) merinci bahan untuk penyiapan template dan penomoran resmi.
+## Panduan peran
+
+- **Tata Usaha.** Lengkapi Pengaturan, termasuk alamat, kode sekolah, kop, identitas kepala sekolah, dan format nomor. Di menu User, buat akun siswa dan guru lalu sampaikan kata sandi awal secara pribadi. Kata sandi hasil reset ditampilkan pada respons berikutnya. Di Jenis Surat, susun isian dan periksa pratinjau sebelum mengaktifkan layanan.
+- **Siswa dan guru.** Masuk dengan nama pengguna dari TU. Buka Ajukan Surat, pilih jenis yang tersedia, isi formulir, lalu unggah lampiran bila diminta. Riwayat memuat status dan catatan TU. Pengajuan berstatus Diajukan dapat dibatalkan. Buka Perbaiki Pengajuan saat diminta revisi. Unduh PDF melalui detail surat yang sudah selesai.
+- **Pemrosesan oleh TU.** Pilih pengajuan, periksa isian dan lampiran, lalu proses, minta revisi, atau tolak dengan alasan. Untuk menerbitkan surat, buka pratinjau dan konfirmasikan isinya. Nomor dialokasikan saat penerbitan. Penerbitan ulang memakai salinan surat yang sama dan tercatat dalam log.
+- **Agenda dan rekap.** Arsip memuat surat hasil pengajuan. Catat surat resmi lain di Surat Masuk atau Surat Keluar. Menu Rekap dapat difilter berdasarkan periode, jenis, dan status. Tombol Ekspor CSV memakai filter yang sama.
+
+### Menulis template
+
+Isi template berupa teks biasa dengan baris baru. Gunakan `{{nama}}`, `{{username}}`, `{{nis}}`, `{{nisn}}`, `{{nip}}`, `{{kelas}}`, `{{jabatan}}`, `{{nomor_surat}}`, `{{tanggal_surat}}`, `{{kota}}`, `{{nama_kepsek}}`, `{{nip_kepsek}}`, atau `{{jabatan_kepsek}}`. Isian dinamis memakai kunci masing-masing, misalnya `{{tanggal_izin}}`. Placeholder yang belum dikenal menghasilkan teks kosong dan catatan pada log aplikasi. Kop dan blok tanda tangan ditambahkan otomatis.
+
+## Pengujian
+
+```sh
+php artisan test
+npm run build
+```
+
+Suite standar memakai SQLite di memori dan penyimpanan uji. Untuk menguji MySQL, gunakan database kosong khusus pengujian dan arahkan variabel lingkungan proses `DB_CONNECTION`, `DB_DATABASE`, host, port, dan kredensial ke database tersebut. Perintah `php artisan migrate:fresh --seed` **menghapus seluruh tabel pada database tujuan**. Gunakan `php artisan migrate --seed` untuk instalasi biasa.
+
+## Deployment pada shared hosting atau VPS
+
+1. Pilih PHP web/CLI yang memenuhi kebutuhan di atas dan siapkan MySQL serta HTTPS. Arahkan document root domain ke direktori `public/`. Simpan `.env`, `vendor/`, dan `storage/` di luar document root.
+2. Jalankan `composer install --no-dev --optimize-autoloader`. Bangun aset dengan `npm ci` dan `npm run build` di mesin build atau hosting. Sertakan `public/build/` pada paket deployment.
+3. Isi konfigurasi produksi, termasuk `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-sekolah`, `SESSION_SECURE_COOKIE=true`, koneksi MySQL dan `ADMIN_PASSWORD`. Buat `APP_KEY` sekali dan simpan dengan aman.
+4. Beri proses web akses tulis ke `storage/` dan `bootstrap/cache/`. Jalankan `php artisan migrate --seed --force`, kemudian `php artisan optimize`. Untuk pembaruan, cadangkan data dahulu dan jalankan migrasi biasa.
+5. Uji masuk admin, ganti kata sandi, lengkapi data sekolah, dan uji cetak satu surat bersama TU. Lampiran, kop, pindaian dan PDF memakai `storage/app/private/`. Aplikasi melayani unduhan melalui rute terotorisasi. Pengoperasian fitur saat ini cukup dengan proses web, tanpa tautan storage publik atau pekerja antrean.
+
+### Pencadangan harian
+
+Jadwalkan tugas harian lewat cron VPS atau panel hosting. Cadangkan database, direktori privat, dan konfigurasi rahasia ke tujuan terenkripsi dengan akses terbatas. Untuk MySQL, siapkan berkas kredensial khusus backup dengan izin baca hanya untuk pemilik. Contoh perintah pada skrip Linux:
+
+```sh
+set -eu
+umask 077
+stamp=$(date +%F)
+mysqldump --defaults-extra-file=/etc/esurat/backup.cnf --single-transaction --no-tablespaces e_surat_badegan > "/backup/esurat/db-$stamp.sql"
+tar -czf "/backup/esurat/berkas-$stamp.tar.gz" -C /srv/esurat/storage/app private
+```
+
+Siapkan direktori tujuan terlebih dahulu. Salin hasil ke lokasi cadangan terpisah, tetapkan masa retensi bersama sekolah, dan uji pemulihan database serta berkas secara berkala. Untuk salinan database dan berkas pada titik waktu yang sama, jalankan backup selama jendela pemeliharaan.
+
+## Dokumen proyek
+
+- [PRD v1.0](docs/PRD-v1.0.md)
+- [Asumsi dan keputusan implementasi](ASSUMPTIONS.md)
+- [Daftar dokumen untuk TU](docs/kebutuhan-dokumen.md)

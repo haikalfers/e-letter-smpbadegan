@@ -11,7 +11,9 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local')) { return; }
+        if (! app()->environment('local')) {
+            return;
+        }
         foreach (['siswa' => '10001', 'guru' => '20001'] as $role => $username) {
             $user = User::firstOrCreate(['username' => $username], [
                 'name' => ucfirst($role).' Contoh', 'role' => $role, 'password' => config('school.admin_password'),
@@ -23,8 +25,8 @@ class DemoSeeder extends Seeder
             }
         }
         foreach ([['Surat Izin Siswa', 'siswa', 'IZ', 'tanggal_izin', 'Tanggal izin', 'date'],
-                  ['Surat Keterangan Siswa Aktif', 'siswa', 'SA', 'keperluan', 'Keperluan', 'text'],
-                  ['Surat Tugas Guru', 'guru', 'TG', 'kegiatan', 'Kegiatan', 'text']] as [$name,$role,$code,$key,$label,$type]) {
+            ['Surat Keterangan Siswa Aktif', 'siswa', 'SA', 'keperluan', 'Keperluan', 'text'],
+            ['Surat Tugas Guru', 'guru', 'TG', 'kegiatan', 'Kegiatan', 'text']] as [$name,$role,$code,$key,$label,$type]) {
             LetterType::firstOrCreate(['slug' => Str::slug($name)], [
                 'name' => $name, 'target_role' => $role, 'code' => $code,
                 'fields_schema' => [['key' => $key, 'label' => $label, 'type' => $type, 'required' => true]],

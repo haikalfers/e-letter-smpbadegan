@@ -6,7 +6,7 @@
 @foreach(['is_active'=>'Aktif','requires_attachment'=>'Wajib melampirkan berkas'] as $key=>$label)<label><input type="checkbox" name="{{ $key }}" value="1" @checked(old($key,$type->$key))> {{ $label }}</label>@endforeach
 <livewire:field-builder :fields="old('fields_schema',$type->fields_schema ?? [])" />
 <label>Isi template<textarea name="template" rows="10">{{ old('template',$type->template) }}</textarea></label>
-<button>Simpan jenis surat</button></form>
+<button type="submit" formaction="{{ route('types.preview',$type->exists?$type:[]) }}" formtarget="_blank">Pratinjau draf</button> <button>Simpan jenis surat</button></form>
 @if($type->exists)
 @includeIf('types.preview')
 <form method="post" action="{{ route('types.destroy',$type) }}" onsubmit="return confirm('Hapus jenis surat ini?')">@csrf @method('DELETE')<button>Hapus jenis surat</button></form>@endif

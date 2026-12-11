@@ -16,6 +16,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $query = $request->user()->role === Role::Admin ? LetterRequest::query() : $request->user()->requests();
+
         return view('dashboard', ['counts' => $query->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')]);
     }
 }

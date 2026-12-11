@@ -12,6 +12,7 @@ class ChangedPassword
         if ($request->user()?->must_change_password && ! $request->routeIs('password.*', 'logout')) {
             return redirect()->route('password.edit');
         }
+
         return $next($request);
     }
 }

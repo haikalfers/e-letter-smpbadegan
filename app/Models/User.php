@@ -13,7 +13,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $guarded = ['id'];
+
     protected $hidden = ['password', 'remember_token'];
+
     protected $casts = [
         'role' => Role::class,
         'password' => 'hashed',

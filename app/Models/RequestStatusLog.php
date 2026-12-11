@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RequestStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class RequestStatusLog extends Model
@@ -10,7 +11,7 @@ class RequestStatusLog extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['from_status' => \App\Enums\RequestStatus::class, 'to_status' => \App\Enums\RequestStatus::class];
+    protected $casts = ['from_status' => RequestStatus::class, 'to_status' => RequestStatus::class];
 
     public function letterRequest()
     {
@@ -19,6 +20,6 @@ class RequestStatusLog extends Model
 
     public function actor()
     {
-        return $this->belongsTo(User::class, 'actor_id');
+        return $this->belongsTo(User::class, 'actor_id')->withTrashed();
     }
 }

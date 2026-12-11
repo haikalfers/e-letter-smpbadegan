@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\FieldBuilder;
+use App\Livewire\UserTable;
+use App\Models\IncomingLetter;
+use App\Models\LetterType;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdministrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_open_modules_manage_accounts_and_filter_users(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        foreach (['admin.dashboard', 'users.index', 'users.create', 'types.index', 'types.create', 'requests.index', 'requests.create', 'archive', 'incoming.index', 'outgoing.index', 'reports', 'activity', 'settings'] as $name) {
+            $this->get(route($name))->assertOk();
+        }
+        $this->post(route('users.store'), ['role' => 'siswa', 'name' => 'Ayu', 'username' => '100', 'nis' => '100', 'class_name' => 'VIII B'])->assertSessionHasNoErrors();
+        $user = User::where('username', '100')->firstOrFail();
+        $this->get(route('users.edit', $user))->assertOk()->assertSee('VIII B');
+        Livewire::test(UserTable::class)->set('className', 'VIII B')->assertSee('Ayu')->set('search', 'zzz')->assertDontSee('Ayu');
+        $this->post(route('users.reset', $user))->assertSessionHas('status');
+        $this->assertTrue($user->fresh()->must_change_password);
+        $this->post(route('users.toggle', $user))->assertRedirect();
+        $this->assertFalse($user->fresh()->is_active);
+    }
+
+    public function test_admin_can_build_a_type_and_file_on_behalf_of_a_teacher(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $this->actingAs($admin);
+        Livewire::test(FieldBuilder::class, ['fields' => []])->call('add')->set('fields.0.label', 'Tanggal')->call('add')->call('move', 0, 1)->assertSet('fields.1.label', 'Tanggal')->call('remove', 0)->assertCount('fields', 1);
+        $this->post(route('types.store'), ['name' => 'Surat Tugas', 'code' => 'ST', 'target_role' => 'guru', 'sort_order' => 1, 'is_active' => 1, 'template' => 'Untuk {{nama}}',
+            'fields_schema' => [['label' => 'Tanggal tugas', 'key' => 'tanggal', 'type' => 'date', 'required' => 1]]])->assertSessionHasNoErrors();
+        $type = LetterType::firstOrFail();
+        $this->get(route('types.edit', $type))->assertOk()->assertSee('Dewi Contoh');
+        $this->get(route('requests.create', ['user_id' => $teacher->id, 'letter_type_id' => $type->id]))->assertOk()->assertSee('Tanggal tugas');
+        $this->post(route('requests.store'), ['user_id' => $teacher->id, 'letter_type_id' => $type->id, 'data' => ['tanggal' => '2026-12-11']])->assertSessionHasNoErrors();
+        $letter = $teacher->requests()->firstOrFail();
+        $this->assertEquals($admin->id, $letter->created_by);
+        $this->get(route('requests.show', $letter))->assertOk()->assertSee($teacher->name);
+        $this->get(route('reports.csv'))->assertDownload('rekap-surat.csv');
+    }
+
+    public function test_register_numbers_and_downloads_are_scoped_to_admin(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $data = ['letter_number' => 'MS-1', 'subject' => 'Undangan', 'sender' => 'Sekolah', 'letter_date' => '2026-12-11', 'received_date' => '2026-12-11'];
+        foreach (['2026-12-11', '2026-12-12', '2027-01-01'] as $date) {
+            $this->post(route('incoming.store'), array_merge($data, ['received_date' => $date]))->assertSessionHasNoErrors();
+        }
+        $this->assertEquals([1, 2, 1], IncomingLetter::orderBy('id')->pluck('agenda_number')->all());
+        $this->get(route('incoming.edit', IncomingLetter::first()))->assertOk();
+        $this->actingAs(User::factory()->create())->get(route('incoming.index'))->assertForbidden();
+    }
+}

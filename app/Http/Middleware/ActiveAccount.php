@@ -13,8 +13,10 @@ class ActiveAccount
             auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
             return redirect()->route('login')->withErrors(['username' => 'Akun Anda dinonaktifkan.']);
         }
+
         return $next($request);
     }
 }

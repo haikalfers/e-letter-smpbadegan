@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\ActiveAccount;
+use App\Http\Middleware\ChangedPassword;
+use App\Http\Middleware\RequireRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\ActiveAccount::class, \App\Http\Middleware\ChangedPassword::class]);
-        $middleware->alias(['role' => \App\Http\Middleware\RequireRole::class, 'password.changed' => \App\Http\Middleware\ChangedPassword::class]);
+        $middleware->web(append: [ActiveAccount::class, ChangedPassword::class]);
+        $middleware->alias(['role' => RequireRole::class, 'password.changed' => ChangedPassword::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

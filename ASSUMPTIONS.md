@@ -1,10 +1,11 @@
-# Asumsi implementasi
+# Asumsi dan keputusan implementasi
 
-- Implementasi mengikuti enam fase master prompt setelah persiapan. Salinan PRD disimpan sesuai naskah yang diterima. Kolom persetujuan sekolah masih kosong.
-- Aplikasi memakai PHP 8.3 atau lebih baru sesuai syarat Laravel 13. Hosting yang hanya menyediakan PHP 8.2 tidak kompatibel. Target hosting perlu mendukung PHP 8.3 atau lebih baru, MySQL, dan direktori publik terpisah.
-- Tahap fondasi berikutnya mencakup akun, profil, hak akses dan pengelolaan pengguna. Breeze sudah tersedia untuk pembuatan antarmuka Blade pada tahap tersebut.
-- Untuk uji coba, TU memasukkan akun dan memproses surat. Siswa memakai NIS, guru memakai NIP atau alamat surel yang disepakati sebagai nama pengguna. TU dapat mewakili pemohon yang kesulitan mengakses internet.
-- Surat izin siswa, surat keterangan siswa aktif dan surat tugas guru merupakan contoh untuk pengembangan. Data resmi kop, penandatangan, isi surat dan kode klasifikasi menunggu dokumen sekolah.
-- Format awal nomor adalah `{kode}/{urut}/{kode_sekolah}/{bulan_romawi}/{tahun}` dengan urutan tiga digit yang dimulai kembali setiap tahun. PDF dapat dicetak untuk tanda tangan basah.
-- PRD menyebut Excel/PDF untuk rekap, sedangkan master prompt menyebut CSV. Format akhir perlu disepakati sebelum tahap rekap.
-- Pihak sekolah dan pengembang masih perlu menyepakati penanggung jawab hosting, biaya operasional, pencadangan harian dan pemeliharaan setelah serah terima.
+- Keenam fase master prompt dikerjakan di branch `dev` setelah persiapan. PRD v1.0 tetap menunggu persetujuan sekolah.
+- **Kompatibilitas hosting.** Laravel 13 memerlukan PHP 8.3 atau lebih baru. Hosting yang hanya memiliki PHP 8.2 perlu menyediakan versi PHP yang kompatibel sebelum deployment. Versi dependensi terpasang dicatat di lockfile.
+- TU membuat akun dan memproses surat. Siswa memakai NIS sebagai nama pengguna. Guru dapat memakai NIP atau alamat surel yang disimpan di kolom nama pengguna. TU dapat mewakili pemohon. Bila database persiapan berisi akun lama tanpa identitas sekolah, migrasi memberi nama pengguna sementara dan menonaktifkannya untuk diperiksa.
+- Pengajuan menyimpan salinan skema isian agar revisi tetap dapat dilakukan sesudah TU mengubah formulir. Format nomor sementara adalah `{kode}/{urut}/{kode_sekolah}/{bulan_romawi}/{tahun}`, dengan urutan global per tahun. Format wajib memuat urutan dan tahun agar tetap unik setelah pergantian tahun. Nomor agenda surat masuk mengikuti tahun tanggal diterima.
+- Template memakai teks biasa dan placeholder. Sistem membentuk HTML aman untuk PDF. Salinan surat saat terbit mencakup isi, kop, dan blok tanda tangan. Koreksi administrasi melalui terbit ulang mempertahankan nomor dan isi salinan. Surat dapat dicetak untuk ditandatangani basah.
+- Tiga jenis surat demo, kode sekolah, kota, dan format nomor merupakan data sementara. Daftar layanan, template, kop, penandatangan dan format nomor resmi menunggu bahan dari sekolah. TU perlu memeriksanya sebelum penggunaan produksi.
+- Rekap memakai tanggal pengajuan dan ekspor CSV sesuai master prompt. TU dapat membuka CSV di aplikasi lembar kerja. Pada arsip surat terbit, pencarian perihal mencakup nama jenis surat dan isi formulir.
+- Penyimpanan lokal privat dipilih untuk shared hosting atau VPS kecil. Sekolah dan pengembang masih perlu menyepakati pengelola hosting, biaya, retensi cadangan, pelatihan, dan penanggung jawab pemeliharaan. Uji koneksi seluler dan beban pengguna membutuhkan lingkungan hosting sasaran.
+- Persetujuan berjenjang, tanda tangan digital, notifikasi, dan impor massal merupakan usulan pengembangan terpisah sesuai PRD.

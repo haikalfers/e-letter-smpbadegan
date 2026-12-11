@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,10 +30,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
         $request->user()->update(['last_login_at' => now()]);
-        if ($request->user()->role === \App\Enums\Role::Admin) {
-            \App\Services\Audit::record('admin.login', $request->user());
+        if ($request->user()->role === Role::Admin) {
+            Audit::record('admin.login', $request->user());
         }
-        if ($request->user()->must_change_password) { return redirect()->route('password.edit'); }
+        if ($request->user()->must_change_password) {
+            return redirect()->route('password.edit');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
