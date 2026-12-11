@@ -27,6 +27,25 @@ class AccessTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_failed_and_limited_logins_only_record_username_and_ip(): void
+    {
+        $user = User::factory()->create();
+        $this->withServerVariables(['REMOTE_ADDR'=>'192.0.2.8']);
+        for ($i=0; $i<6; $i++) {
+            $this->post('/login',['username'=>$user->username,'password'=>'private-test-value','other'=>'ignored'])
+                ->assertSessionHasErrors('username');
+        }
+        $this->post('/login',['username'=>$user->username])->assertSessionHasErrors('password');
+        $logs=\App\Models\ActivityLog::where('action','login.failed')->get();
+        $this->assertCount(7,$logs);
+        foreach ($logs as $log) {
+            $this->assertSame(['username'=>$user->username],$log->properties);
+            $this->assertSame('192.0.2.8',$log->ip_address);
+            $this->assertNull($log->actor_id);
+            $this->assertStringNotContainsString('private-test-value',$log->toJson());
+        }
+    }
+
     public function test_admin_has_separate_dashboard_and_login_is_audited(): void
     {
         $user = User::factory()->create(['role' => 'admin']);

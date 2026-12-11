@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\Audit;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +40,20 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    private function logFailure(): void
+    {
+        $username = $this->input('username');
+        Audit::record('login.failed', null, [
+            'username' => is_string($username) ? Str::limit($username, 50, '') : '',
+        ]);
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        $this->logFailure();
+        parent::failedValidation($validator);
+    }
+
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -49,6 +65,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($this->only('username', 'password') + ['is_active' => true], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            $this->logFailure();
 
             throw ValidationException::withMessages([
                 'username' => trans('auth.failed'),
@@ -69,6 +86,7 @@ class LoginRequest extends FormRequest
             return;
         }
 
+        $this->logFailure();
         event(new Lockout($this));
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
