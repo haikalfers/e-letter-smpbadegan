@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Http\Requests\UserDataRequest;
 use App\Models\User;
-use App\Services\Audit;
 use App\Services\AccountPassword;
+use App\Services\Audit;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -41,8 +40,9 @@ class UserController extends Controller
     public function store(UserDataRequest $request)
     {
         if ($request->validated('role') === 'admin' && ! $request->boolean('confirm_admin')) {
-            return view('users.confirm-admin', ['data' => $request->safe()->only(['name','username','email','role'])]);
+            return view('users.confirm-admin', ['data' => $request->safe()->only(['name', 'username', 'email', 'role'])]);
         }
+
         return $this->save($request, new User);
     }
 
@@ -65,6 +65,7 @@ class UserController extends Controller
             $user->save();
             if ($user->role === Role::Admin) {
                 Audit::record('user.admin_created', $user);
+
                 return;
             }
             $profile = $user->role === Role::Siswa ? $user->studentProfile() : $user->teacherProfile();
@@ -88,7 +89,8 @@ class UserController extends Controller
         $this->manageable($user);
         DB::transaction(function () use ($user) {
             $account = User::lockForUpdate()->findOrFail($user->id);
-            $account->update(['is_active' => ! $account->is_active, 'remember_token' => Str::random(60)]);
+            $account->is_active = ! $account->is_active;
+            AccountPassword::revoke($account);
             Audit::record('user.active_changed', $account, ['active' => $account->is_active]);
         });
 
@@ -97,22 +99,26 @@ class UserController extends Controller
 
     public function restore(int $id)
     {
-        DB::transaction(function () use ($id) {
+        $password = DB::transaction(function () use ($id): string {
             $user = User::onlyTrashed()->lockForUpdate()->findOrFail($id);
             $this->manageable($user);
             $user->restore();
+            $password = AccountPassword::reset($user);
             Audit::record('user.restored', $user);
+
+            return $password;
         });
-        return redirect()->route('users.index')->with('status', 'Akun berhasil dipulihkan.');
+
+        return redirect()->route('users.index')->with('status', 'Kata sandi sementara: '.$password);
     }
 
     public function destroy(User $user)
     {
         $this->manageable($user);
         DB::transaction(function () use ($user) {
+            $user = User::lockForUpdate()->findOrFail($user->id);
             Audit::record('user.deleted', $user);
-            DB::table('sessions')->where('user_id', $user->id)->delete();
-            $user->update(['remember_token'=>Str::random(60)]);
+            AccountPassword::revoke($user);
             $user->delete();
         });
 

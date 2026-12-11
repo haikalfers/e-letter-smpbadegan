@@ -14,11 +14,14 @@ class User extends Authenticatable
 
     protected $guarded = ['id'];
 
+    protected $attributes = ['auth_version' => 1];
+
     protected $hidden = ['password', 'remember_token'];
 
     protected $casts = [
         'role' => Role::class,
         'password' => 'hashed',
+        'auth_version' => 'integer',
         'last_login_at' => 'datetime',
         'is_active' => 'boolean',
         'must_change_password' => 'boolean',
