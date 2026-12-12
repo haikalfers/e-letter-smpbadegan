@@ -67,6 +67,23 @@ Suite standar memakai SQLite di memori dan penyimpanan uji. Tes konkurensi MySQL
 
 Gunakan SQLite untuk suite standar. Untuk menguji MySQL, gunakan database kosong khusus pengujian dan arahkan variabel lingkungan proses `DB_CONNECTION`, `DB_DATABASE`, host, port, dan kredensial ke database tersebut. Perintah `php artisan migrate:fresh --seed` **menghapus seluruh tabel pada database tujuan**. Gunakan `php artisan migrate --seed` untuk instalasi biasa.
 
+### Pengujian browser FT-05
+
+Siapkan dependensi proyek dengan Composer dan npm, PHP CLI 8.3+ dengan PDO MySQL, serta biner MySQL 8 dan mysqladmin. Jalankan perintah berikut dari direktori proyek.
+
+```powershell
+npx playwright install chromium
+# Opsional bila PHP atau MySQL tidak tersedia pada PATH
+$env:E2E_PHP = 'C:/laragon/bin/php/<versi>/php.exe'
+$env:E2E_MYSQL_BIN = 'C:/laragon/bin/mysql/<versi>/bin/mysqld.exe'
+npm run test:e2e
+npx playwright show-report
+```
+
+Runner membangun aset dan menjalankan aplikasi pada salinan sementara tanpa `.env` atau cache konfigurasi. MySQL memakai direktori data baru, port loopback tersendiri, serta akun dan database sintetis. Sebelum migrasi dan fixture, runner memeriksa database efektif dan direktori data dari koneksi Laravel. Sesi dan berkas tersimpan di salinan tersebut. Cache dan mail menggunakan array. Setiap eksekusi membuat database baru. Server dan direktori sementara dibersihkan setelah tes.
+
+Jika unduhan Chromium tidak tersedia, tetapkan E2E_CHROMIUM ke path executable Chromium atau Chrome lokal. Gunakan npm run test:e2e -- --grep FT-05 untuk menyaring tes. Laporan HTML ada di playwright-report dan screenshot serta trace kegagalan ada di test-results. Kedua direktori diabaikan Git.
+
 ## Deployment pada shared hosting atau VPS
 
 1. Pilih PHP web/CLI yang memenuhi kebutuhan di atas dan siapkan MySQL serta HTTPS. Arahkan document root domain ke direktori `public/`. Simpan `.env`, `vendor/`, dan `storage/` di luar document root.

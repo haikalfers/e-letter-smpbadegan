@@ -1,0 +1,60 @@
+<?php
+
+use App\Models\LetterType;
+use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
+
+require __DIR__.'/vendor/autoload.php';
+
+$app = require __DIR__.'/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
+$kernel->bootstrap();
+
+if (! $app->environment('testing') || $app->configurationIsCached() || is_file(__DIR__.'/.env')
+    || ! is_dir(__DIR__.'/mysql-data') || config('database.default') !== 'mysql'
+    || config('database.connections.mysql.host') !== '127.0.0.1'
+    || config('database.connections.mysql.database') !== 'esurat_playwright'
+    || config('database.connections.mysql.url')) {
+    throw new RuntimeException('Unsafe test configuration.');
+}
+
+$connection = DB::connection();
+$target = $connection->selectOne('SELECT DATABASE() AS db_name, @@datadir AS data_dir');
+if ($target->db_name !== 'esurat_playwright' || realpath($target->data_dir) !== realpath(__DIR__.'/mysql-data')) {
+    throw new RuntimeException('Unexpected MySQL instance.');
+}
+
+echo "Verified MySQL esurat_playwright on the disposable data directory.\n";
+if ($kernel->call('migrate', ['--force' => true, '--no-interaction' => true]) !== 0) {
+    throw new RuntimeException('Test migration failed.');
+}
+
+foreach (['selection', 'fields', 'required', 'attachments', 'submission'] as $scenario) {
+    User::factory()->create([
+        'username' => 'e2e-'.$scenario,
+        'name' => 'Siswa Sintetis '.$scenario,
+        'password' => getenv('E2E_PASSWORD'),
+    ]);
+}
+
+$fields = [
+    ['key' => 'purpose', 'label' => 'Keperluan uji', 'type' => 'text', 'required' => true],
+    ['key' => 'notes', 'label' => 'Catatan uji', 'type' => 'textarea', 'required' => false],
+    ['key' => 'quantity', 'label' => 'Jumlah uji', 'type' => 'number', 'required' => true],
+    ['key' => 'needed', 'label' => 'Tanggal uji', 'type' => 'date', 'required' => true],
+    ['key' => 'delivery', 'label' => 'Pilihan uji', 'type' => 'select', 'required' => true, 'options' => ['Elektronik', 'Cetak']],
+    ['key' => 'proof', 'label' => 'Bukti uji', 'type' => 'file', 'required' => true],
+];
+
+foreach ([
+    ['student', 'Surat siswa E2E', 'siswa', true, $fields],
+    ['shared', 'Surat bersama E2E', 'semua', true, []],
+    ['inactive', 'Surat nonaktif E2E', 'siswa', false, []],
+    ['teacher', 'Surat guru E2E', 'guru', true, []],
+] as [$slug, $name, $role, $active, $schema]) {
+    LetterType::create([
+        'slug' => $slug, 'name' => $name, 'target_role' => $role, 'is_active' => $active,
+        'code' => 'E2E', 'template' => '{{nama}}', 'fields_schema' => $schema,
+    ]);
+}
