@@ -38,6 +38,23 @@ foreach (['selection', 'fields', 'required', 'attachments', 'submission'] as $sc
     ]);
 }
 
+foreach ([
+    'teacher' => 'guru', 'admin' => 'admin', 'workflow' => 'siswa', 'issuer' => 'siswa',
+    'archive' => 'siswa', 'report' => 'siswa', 'owner' => 'siswa', 'other' => 'siswa',
+    'other-teacher' => 'guru', 'inactive' => 'siswa', 'deleted' => 'siswa',
+] as $scenario => $role) {
+    $user = User::factory()->create([
+        'username' => 'e2e-'.$scenario,
+        'name' => 'Pengguna Sintetis '.$scenario,
+        'password' => getenv('E2E_PASSWORD'),
+        'role' => $role,
+        'is_active' => $scenario !== 'inactive',
+    ]);
+    if ($scenario === 'deleted') {
+        $user->delete();
+    }
+}
+
 $fields = [
     ['key' => 'purpose', 'label' => 'Keperluan uji', 'type' => 'text', 'required' => true],
     ['key' => 'notes', 'label' => 'Catatan uji', 'type' => 'textarea', 'required' => false],
@@ -51,7 +68,7 @@ foreach ([
     ['student', 'Surat siswa E2E', 'siswa', true, $fields],
     ['shared', 'Surat bersama E2E', 'semua', true, []],
     ['inactive', 'Surat nonaktif E2E', 'siswa', false, []],
-    ['teacher', 'Surat guru E2E', 'guru', true, []],
+    ['teacher', 'Surat guru E2E', 'guru', true, $fields],
 ] as [$slug, $name, $role, $active, $schema]) {
     LetterType::create([
         'slug' => $slug, 'name' => $name, 'target_role' => $role, 'is_active' => $active,

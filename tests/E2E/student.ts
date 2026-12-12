@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export async function loginStudent(page: Page, scenario: string) {
+export async function fillLogin(page: Page, scenario: string) {
     const password = process.env.E2E_PASSWORD;
     if (!password) throw new Error('The isolated run did not supply a synthetic password.');
 
@@ -8,12 +8,21 @@ export async function loginStudent(page: Page, scenario: string) {
     await page.getByLabel('Nama pengguna (NIS/NIP)').fill('e2e-' + scenario);
     await page.getByLabel('Kata sandi').fill(password);
     await page.getByRole('button', { name: 'Masuk' }).click();
+}
+
+export async function loginStudent(page: Page, scenario: string) {
+    await fillLogin(page, scenario);
     await expect(page).toHaveURL(/\/beranda$/);
 }
 
-export async function openRequestForm(page: Page) {
+export async function loginAdmin(page: Page) {
+    await fillLogin(page, 'admin');
+    await expect(page).toHaveURL(/\/admin$/);
+}
+
+export async function openRequestForm(page: Page, type = 'Surat siswa E2E') {
     await page.goto('/pengajuan/baru');
-    await page.getByLabel('Jenis surat').selectOption({ label: 'Surat siswa E2E' });
+    await page.getByLabel('Jenis surat').selectOption({ label: type });
     await page.getByRole('button', { name: 'Lanjutkan' }).click();
-    await expect(page.getByRole('heading', { name: 'Surat siswa E2E' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: type })).toBeVisible();
 }
