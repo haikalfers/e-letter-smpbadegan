@@ -73,7 +73,7 @@ foreach ([
 ] as [$slug, $name, $role, $active, $schema]) {
     LetterType::create([
         'slug' => $slug, 'name' => $name, 'target_role' => $role, 'is_active' => $active,
-        'code' => 'E2E', 'template' => '{{nama}}', 'fields_schema' => $schema,
+        'code' => 'E2E', 'template' => '{{nama}} | {{purpose}} | {{nomor_surat}}', 'fields_schema' => $schema,
     ]);
 }
 
