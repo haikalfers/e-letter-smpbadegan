@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
@@ -67,11 +68,30 @@ $fields = [
 foreach ([
     ['student', 'Surat siswa E2E', 'siswa', true, $fields],
     ['shared', 'Surat bersama E2E', 'semua', true, []],
-    ['inactive', 'Surat nonaktif E2E', 'siswa', false, []],
+    ['inactive', 'Surat nonaktif E2E', 'semua', false, []],
     ['teacher', 'Surat guru E2E', 'guru', true, $fields],
 ] as [$slug, $name, $role, $active, $schema]) {
     LetterType::create([
         'slug' => $slug, 'name' => $name, 'target_role' => $role, 'is_active' => $active,
         'code' => 'E2E', 'template' => '{{nama}}', 'fields_schema' => $schema,
+    ]);
+}
+
+$reporter = User::where('username', 'e2e-report')->sole();
+foreach ([
+    ['student', 'diajukan', '2033-06-07'],
+    ['student', 'diajukan', '2033-06-07'],
+    ['student', 'ditolak', '2033-06-07'],
+    ['shared', 'diajukan', '2033-06-07'],
+    ['student', 'diajukan', '2033-06-08'],
+] as $index => [$slug, $status, $date]) {
+    LetterRequest::create([
+        'ticket_code' => 'REQ-E2E-REPORT-'.($index + 1),
+        'user_id' => $reporter->id,
+        'created_by' => $reporter->id,
+        'letter_type_id' => LetterType::where('slug', $slug)->sole()->id,
+        'form_data' => [],
+        'submitted_at' => $date.' 12:00:00',
+        'status' => $status,
     ]);
 }
