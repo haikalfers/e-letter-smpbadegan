@@ -4,7 +4,7 @@ Aplikasi Tata Usaha untuk menerima pengajuan siswa dan guru, mencatat proses ver
 
 ## Kebutuhan
 
-Gunakan PHP 8.3 atau lebih baru yang didukung Laravel 13, Composer 2, MySQL 8 dan Node.js 22.12+ untuk membangun aset. Aktifkan PDO MySQL, DOM/XML, mbstring, fileinfo, openssl dan GD. PHPUnit lokal juga memerlukan PDO SQLite. Pastikan PHP di terminal, proses web, dan tugas terjadwal memakai versi yang kompatibel. Hosting dengan PHP 8.2 saja perlu ditingkatkan sebelum instalasi.
+Gunakan PHP 8.3 atau lebih baru yang didukung Laravel 13, Composer 2, MySQL 8 dan Node.js 22.12+ untuk membangun aset. Aktifkan PDO MySQL, DOM/XML, XMLWriter, mbstring, fileinfo, OpenSSL dan GD untuk pengolahan kop. Jalankan `composer check-platform-reqs` pada runtime yang digunakan dan periksa GD serta driver PDO dengan `php -m`. PHPUnit lokal juga memerlukan PDO SQLite. Pastikan PHP di terminal, proses web, dan tugas terjadwal memakai versi yang kompatibel. Hosting dengan PHP 8.2 saja perlu ditingkatkan sebelum instalasi.
 
 ### PHP untuk terminal Windows
 
@@ -22,7 +22,7 @@ Pilihan PATH ini berlaku selama sesi terminal tersebut. Untuk akses lewat Apache
 
 ## Instalasi lokal
 
-1. Pilih branch `dev`, pasang dependensi dengan `composer install` dan `npm ci`.
+1. Pilih revisi yang akan dipasang, lalu pasang dependensi dengan `composer install` dan `npm ci`.
 2. Salin `.env.example` menjadi `.env`. Contoh PowerShell: `Copy-Item .env.example .env`.
 3. Buat database MySQL khusus, misalnya `e_surat_badegan`, beserta akun database yang memiliki izin pada database tersebut. Atur `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
 4. Tetapkan `ADMIN_PASSWORD` ke rahasia acak minimal 8 karakter sebelum seeding pertama. Apit dengan tanda kutip jika berisi karakter khusus. Pertahankan `APP_ENV=local` hanya untuk pengembangan.
@@ -36,6 +36,14 @@ php artisan serve
 ```
 
 Buka http://127.0.0.1:8000 dan masuk dengan nama pengguna `admin`. Ganti kata sandi saat diminta. Seeder lokal menyediakan siswa `10001`, guru `20001`, dan tiga jenis surat contoh. Kedua akun contoh memakai nilai awal `ADMIN_PASSWORD`. Seeder yang dijalankan ulang mempertahankan kata sandi akun yang sudah ada. Seeder produksi hanya menyiapkan admin dan pengaturan sekolah.
+
+## Pembaruan skema dan sesi
+
+Pada instalasi yang sudah berjalan, cadangkan database dan penyimpanan privat terlebih dahulu. Dalam jendela pemeliharaan, jalankan `php artisan migrate` sebelum melayani permintaan dengan versi baru. Migrasi menambah `users.auth_version` dan menyiapkan baris kunci `letter_number_register` tahun 0 pada `number_sequences`. Baris ini harus tersedia sebelum penerbitan dan pencatatan nomor keluar. Urutan tahunan yang sudah ada dipertahankan.
+
+Default `SESSION_DRIVER=database` memakai tabel `sessions` pada koneksi default. Jika memakai `SESSION_CONNECTION` atau `SESSION_TABLE`, sediakan tabel sesi Laravel dengan kolom `user_id` pada koneksi yang ditunjuk dan izin untuk menghapus sesi. Gunakan koneksi yang sama dengan akun bila penghapusan baris sesi harus ikut transaksi akun. Pada koneksi terpisah, penghapusan sesi dapat tetap berlaku jika perubahan akun dibatalkan.
+
+Sesi tanpa versi atau dengan versi lama meminta login ulang. Reset, perubahan status aktif, penghapusan dan pemulihan mencabut akses sesi lama. Saat mengganti kata sandi sendiri, sesi browser saat ini diperbarui dan sesi lain dicabut. Pemulihan mempertahankan status aktif sebelumnya. TU menyampaikan kata sandi sementara baru secara pribadi kepada pemilik. Pengguna wajib menggantinya setelah masuk.
 
 ## Panduan peran
 
@@ -55,7 +63,9 @@ php artisan test
 npm run build
 ```
 
-Suite standar memakai SQLite di memori dan penyimpanan uji. Untuk menguji MySQL, gunakan database kosong khusus pengujian dan arahkan variabel lingkungan proses `DB_CONNECTION`, `DB_DATABASE`, host, port, dan kredensial ke database tersebut. Perintah `php artisan migrate:fresh --seed` **menghapus seluruh tabel pada database tujuan**. Gunakan `php artisan migrate --seed` untuk instalasi biasa.
+Suite standar memakai SQLite di memori dan penyimpanan uji. Tes konkurensi MySQL dilewati secara default. Untuk menjalankannya, siapkan instance sementara di `127.0.0.1` dengan database khusus `esurat_numbering_test` yang baru dibuat. Gunakan salinan proyek pengujian terisolasi dengan `APP_ENV=testing`, `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_DATABASE=esurat_numbering_test` dan `ESURAT_MYSQL_TEST=1` pada lingkungan proses agar diwarisi kedua proses penulis. Pastikan koneksi mengarah ke instance sementara dan tidak ada cache konfigurasi. Jalankan `php artisan migrate` tanpa seeder lalu `php artisan test --filter=MySqlNumberingTest`. Gunakan database baru untuk pengulangan karena tes melakukan commit sungguhan.
+
+Gunakan SQLite untuk suite standar. Untuk menguji MySQL, gunakan database kosong khusus pengujian dan arahkan variabel lingkungan proses `DB_CONNECTION`, `DB_DATABASE`, host, port, dan kredensial ke database tersebut. Perintah `php artisan migrate:fresh --seed` **menghapus seluruh tabel pada database tujuan**. Gunakan `php artisan migrate --seed` untuk instalasi biasa.
 
 ## Deployment pada shared hosting atau VPS
 
