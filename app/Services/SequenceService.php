@@ -19,7 +19,11 @@ class SequenceService
     {
         throw_unless(DB::transactionLevel() > 0, \LogicException::class);
         $key = compact('scope', 'year');
-        NumberSequence::upsert([$key + ['last_number' => 0]], ['scope', 'year'], ['scope']);
+        // Upserting the register while another writer creates the annual row can deadlock on MySQL.
+        if ($scope !== 'letter_number_register') {
+            NumberSequence::upsert([$key + ['last_number' => 0]], ['scope', 'year'], ['scope']);
+        }
+
         return NumberSequence::where($key)->lockForUpdate()->firstOrFail();
     }
 }
