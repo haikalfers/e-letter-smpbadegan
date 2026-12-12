@@ -15,7 +15,6 @@ use App\Services\RequestFields;
 use App\Services\RequestWorkflowService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class LetterRequestController extends Controller
@@ -76,7 +75,7 @@ class LetterRequestController extends Controller
             PrivateFiles::discard($new);
             throw $exception;
         }
-        PrivateFiles::discard($old);
+        PrivateFiles::afterSave($new, $old);
 
         return redirect()->route('requests.show', $letter)->with('status', 'Pengajuan berhasil dikirim.');
     }
@@ -93,7 +92,7 @@ class LetterRequestController extends Controller
     {
         Gate::authorize('view', $attachment->letterRequest);
 
-        return Storage::disk('local')->download($attachment->path, $attachment->original_name, ['X-Content-Type-Options' => 'nosniff']);
+        return PrivateFiles::download($attachment->path, $attachment->original_name);
     }
 
     public function cancel(LetterRequest $letter)
@@ -111,6 +110,6 @@ class LetterRequestController extends Controller
         Gate::authorize('process', $letter);
         $this->workflow->transition($letter, RequestStatus::from($request->validated('status')), $request->user(), $request->validated('note'));
 
-        return back()->with('status','Status pengajuan diperbarui.');
+        return back()->with('status', 'Status pengajuan diperbarui.');
     }
 }

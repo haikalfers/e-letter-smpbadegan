@@ -7,8 +7,8 @@ use App\Models\LetterRequest;
 use App\Services\IssueService;
 use App\Services\Letterhead;
 use App\Services\LetterRenderService;
+use App\Services\PrivateFiles;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class IssueController extends Controller
 {
@@ -41,6 +41,6 @@ class IssueController extends Controller
     {
         Gate::authorize('download', $letter);
 
-        return Storage::disk('local')->download($letter->pdf_path, $letter->ticket_code.'.pdf', ['Content-Type' => 'application/pdf']);
+        return PrivateFiles::download($letter->pdf_path, $letter->ticket_code.'.pdf', ['Content-Type' => 'application/pdf']);
     }
 }

@@ -24,7 +24,13 @@ class Letterhead
             throw_unless(imagejpeg($canvas, $stream, 80), RuntimeException::class);
             rewind($stream);
             $path = 'letterheads/'.Str::uuid().'.jpg';
-            throw_unless(Storage::disk('local')->put($path, $stream), RuntimeException::class);
+            try {
+                throw_unless(Storage::disk('local')->put($path, $stream), RuntimeException::class, 'Kop gagal disimpan.');
+            } catch (\Throwable $exception) {
+                PrivateFiles::discard([$path]);
+                throw $exception;
+            }
+
             return $path;
         } finally {
             fclose($stream);
@@ -36,7 +42,8 @@ class Letterhead
         return preg_replace_callback('~src="letterhead:(letterheads/[a-zA-Z0-9_-]+\.(?:jpe?g|png))"~i', function ($match) {
             $disk = Storage::disk('local');
             $data = $disk->get($match[1]);
-            throw_if($data === null, RuntimeException::class, 'Versi kop surat tidak ditemukan.');
+            abort_if($data === null, 409, 'Versi kop surat tidak tersedia. Hubungi Tata Usaha.');
+
             return 'src="data:'.$disk->mimeType($match[1]).';base64,'.base64_encode($data).'"';
         }, $snapshot);
     }

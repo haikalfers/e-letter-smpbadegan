@@ -39,6 +39,7 @@ class IssueService
             PrivateFiles::discard([$path]);
             throw $e;
         }
+        PrivateFiles::afterSave([$path]);
     }
 
     public function reissue(LetterRequest $letter): void
@@ -59,6 +60,6 @@ class IssueService
             PrivateFiles::discard([$path]);
             throw $e;
         }
-        PrivateFiles::discard([$old]);
+        PrivateFiles::afterSave([$path], [$old]);
     }
 }

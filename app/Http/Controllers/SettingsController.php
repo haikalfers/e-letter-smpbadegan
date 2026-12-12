@@ -36,6 +36,8 @@ class SettingsController extends Controller
             throw $e;
         }
 
+        PrivateFiles::afterSave([$path]);
+
         return back()->with('status', 'Pengaturan sekolah tersimpan.');
     }
 }

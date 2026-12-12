@@ -7,12 +7,11 @@ use App\Http\Requests\RegisterLetterRequest;
 use App\Models\IncomingLetter;
 use App\Models\OutgoingLetter;
 use App\Services\Audit;
-use App\Services\PrivateFiles;
 use App\Services\LetterNumberService;
 use App\Services\LetterRenderService;
+use App\Services\PrivateFiles;
 use App\Services\SequenceService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class RegisterLetterController extends Controller
@@ -99,7 +98,7 @@ class RegisterLetterController extends Controller
             PrivateFiles::discard([$path]);
             throw $e;
         }
-        PrivateFiles::discard([$old]);
+        PrivateFiles::afterSave([$path], [$old]);
 
         return redirect()->route($this->context()['prefix'].'.index')->with('status', 'Surat tersimpan.');
     }
@@ -109,7 +108,7 @@ class RegisterLetterController extends Controller
         $model = $this->model()->findOrFail($record);
         abort_unless($model->file_path, 404);
 
-        return Storage::disk('local')->download($model->file_path);
+        return PrivateFiles::download($model->file_path);
     }
 
     public function destroy(int $record)
@@ -122,6 +121,6 @@ class RegisterLetterController extends Controller
             }
         });
 
-        return redirect()->route($this->context()['prefix'].'.index')->with('status','Surat dibatalkan.');
+        return redirect()->route($this->context()['prefix'].'.index')->with('status', 'Surat dibatalkan.');
     }
 }
