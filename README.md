@@ -82,7 +82,7 @@ npx playwright show-report
 
 Runner membangun aset dan menjalankan aplikasi pada salinan sementara tanpa `.env` atau cache konfigurasi. MySQL memakai direktori data baru, port loopback tersendiri, serta akun dan database sintetis. Sebelum migrasi dan fixture, runner memeriksa database efektif dan direktori data dari koneksi Laravel. Sesi dan berkas tersimpan di salinan tersebut. Cache dan mail menggunakan array. Setiap eksekusi membuat database baru. Server dan direktori sementara dibersihkan setelah tes.
 
-Jika unduhan Chromium tidak tersedia, tetapkan E2E_CHROMIUM ke path executable Chromium atau Chrome lokal. Gunakan npm run test:e2e -- --grep FT-05 untuk menyaring tes. Laporan HTML ada di playwright-report dan screenshot serta trace kegagalan ada di test-results. Kedua direktori diabaikan Git.
+Jika unduhan Chromium tidak tersedia, tetapkan `E2E_CHROMIUM` ke path executable Chromium atau Chrome lokal. Jalankan satu modul dengan `npm run test:e2e -- --grep FT-07` dan ganti ID sesuai modul FT-05 sampai FT-11. Jalankan `npm run test:e2e` untuk seluruh suite. Laporan HTML ada di `playwright-report`. Screenshot dan trace kegagalan ada di `test-results`. Kedua direktori diabaikan Git dan diperbarui pada setiap eksekusi.
 
 ## Deployment pada shared hosting atau VPS
 
