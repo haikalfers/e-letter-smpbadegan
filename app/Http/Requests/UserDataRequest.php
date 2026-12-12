@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,6 +19,29 @@ class UserDataRequest extends FormRequest
             };
             $this->merge(['username' => $identifier]);
         }
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        foreach ($validator->failed() as $field => $failures) {
+            if (! isset($failures['Unique']) || count($failures) !== 1) {
+                continue;
+            }
+            $deleted = User::onlyTrashed()->whereIn('role', ['siswa', 'guru']);
+            $value = $this->input($field);
+            $exists = match ($field) {
+                'username', 'email' => $deleted->where($field, $value)->exists(),
+                'nis', 'nisn' => $deleted->whereRelation('studentProfile', $field, $value)->exists(),
+                'nip' => $deleted->whereRelation('teacherProfile', $field, $value)->exists(),
+                default => false,
+            };
+            if ($exists) {
+                $validator->errors()->forget($field);
+                $validator->errors()->add($field, 'Identitas ini terdaftar pada akun yang dihapus. Pulihkan akun melalui tab Dihapus.');
+            }
+        }
+
+        parent::failedValidation($validator);
     }
 
     public function rules(): array
