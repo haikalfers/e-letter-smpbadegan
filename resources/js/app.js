@@ -29,3 +29,34 @@ document.addEventListener('submit', event => {
     }, { once: true })
     confirmation.showModal()
 })
+
+for (const toggle of document.querySelectorAll('[data-reveal]')) {
+    toggle.onclick = () => {
+        const input = document.getElementById(toggle.getAttribute('aria-controls'))
+        const visible = input.type === 'password'
+        input.type = visible ? 'text' : 'password'
+        toggle.setAttribute('aria-pressed', String(visible))
+    }
+}
+
+const credentials = document.querySelector('#credentials')
+if (credentials) {
+    credentials.oncancel = event => event.preventDefault()
+    credentials.showModal()
+    const dismiss = () => credentials.remove()
+    document.querySelector('#acknowledge').onclick = dismiss
+    window.addEventListener('pagehide', dismiss)
+    for (const button of credentials.querySelectorAll('[data-copy]')) {
+        button.onclick = async () => {
+            const input = button.parentElement.querySelector('input')
+            const feedback = credentials.querySelector('small')
+            try {
+                await navigator.clipboard.writeText(input.value)
+                feedback.textContent = 'Berhasil disalin.'
+            } catch {
+                input.select()
+                feedback.textContent = 'Salin teks yang dipilih secara manual.'
+            }
+        }
+    }
+}

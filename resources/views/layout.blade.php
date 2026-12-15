@@ -27,6 +27,9 @@
         </main>
     </div>
     <x-confirmation />
+    @if(session()->has('credentials') && auth()->user()->role->value === 'admin')
+        <x-credentials />
+    @endif
 @endif
 @livewireScripts
 </body>

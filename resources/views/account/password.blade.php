@@ -1,9 +1,12 @@
 @extends('layout')
 @section('content')
 <h1>Ubah kata sandi</h1>
-<form method="post" action="{{ route('password.update') }}">@csrf @method('PUT')
-<label>Kata sandi saat ini<input name="current_password" type="password" ></label>
-<label>Kata sandi baru (minimal 8 karakter)<input name="password" type="password" ></label>
-<label>Ulangi kata sandi baru<input name="password_confirmation" type="password" ></label>
+@if(auth()->user()->must_change_password)
+    <p>Untuk keamanan akun, ganti kata sandi sementara sebelum menggunakan layanan E-Surat.</p>
+@endif
+<form class="max-w-lg" method="post" action="{{ route('password.update') }}">@csrf @method('PUT')
+<x-password name="current_password" label="Kata sandi saat ini" />
+<x-password name="password" label="Kata sandi baru (minimal 8 karakter)" />
+<x-password name="password_confirmation" label="Ulangi kata sandi baru" />
 <button>Simpan kata sandi</button></form>
 @endsection

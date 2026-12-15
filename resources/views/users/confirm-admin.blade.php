@@ -5,7 +5,7 @@
 <form method="post" action="{{ route('users.store') }}">@csrf
 @foreach($data as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
 <input type="hidden" name="confirm_admin" value="1">
-<label>Kata sandi Anda<input type="password" name="current_password" autocomplete="current-password" required></label>
+<x-password name="current_password" label="Kata sandi Anda" required />
 <button>Buat akun admin</button> <a href="{{ route('users.index') }}">Batal</a>
 </form>
 @endsection

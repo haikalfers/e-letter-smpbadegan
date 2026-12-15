@@ -85,3 +85,13 @@
     nav[role=navigation] { @apply flex flex-wrap gap-2 }
     nav[role=navigation] button { @apply min-w-11 }
 }
+
+.tabs { @apply flex gap-1 border-b }
+.tabs button { @apply px-3 bg-transparent rounded-none text-slate-600 border-b-2 border-transparent }
+.tabs [aria-pressed=true] { @apply border-emerald-700 text-emerald-800 }
+@media(max-width:639px) {
+    .compact thead { @apply sr-only }
+    .compact tr { @apply grid gap-2 p-4 border-b }
+    .compact td { @apply block p-0 border-0; overflow-wrap:anywhere }
+    .compact td a { @apply inline-flex items-center min-h-11 }
+}

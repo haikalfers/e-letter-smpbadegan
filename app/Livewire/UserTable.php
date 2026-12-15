@@ -19,6 +19,12 @@ class UserTable extends Component
 
     public string $active = '';
 
+    public function resetFilters(): void
+    {
+        $this->reset('search', 'className', 'active');
+        $this->resetPage();
+    }
+
     public function updated(): void
     {
         $this->resetPage();
@@ -28,7 +34,7 @@ class UserTable extends Component
     {
         abort_unless(auth()->user()?->role === Role::Admin && in_array($this->role, ['guru', 'siswa', 'deleted'], true), 403);
         $term = '%'.$this->search.'%';
-        $users = User::with(['studentProfile', 'teacherProfile'])->when($this->role === 'deleted', fn ($q) => $q->onlyTrashed()->whereIn('role', ['siswa','guru']), fn ($q) => $q->where('role', $this->role))
+        $users = User::with(['studentProfile', 'teacherProfile'])->when($this->role === 'deleted', fn ($q) => $q->onlyTrashed()->whereIn('role', ['siswa', 'guru']), fn ($q) => $q->where('role', $this->role))
             ->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('username', 'like', $term)
                 ->orWhereHas('studentProfile', fn ($p) => $p->where('nis', 'like', $term))
                 ->orWhereHas('teacherProfile', fn ($p) => $p->where('nip', 'like', $term)))
@@ -36,6 +42,6 @@ class UserTable extends Component
             ->when($this->active !== '', fn ($q) => $q->where('is_active', $this->active === '1'))
             ->orderBy('name')->orderBy('id')->paginate(15);
 
-        return view('livewire.user-table',compact('users'));
+        return view('livewire.user-table', compact('users'));
     }
 }

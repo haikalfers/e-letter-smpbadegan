@@ -73,7 +73,11 @@ class UserController extends Controller
             Audit::record($password ? 'user.created' : 'user.updated', $user);
         });
 
-        return redirect()->route('users.index')->with('status', $password ? 'Kata sandi awal: '.$password : 'Profil tersimpan.');
+        if ($password) {
+            return redirect()->route('users.index')->with('credentials', encrypt([$user->username, $password]));
+        }
+
+        return redirect()->route('users.index')->with('status', 'Profil tersimpan.');
     }
 
     public function reset(User $user)
@@ -81,7 +85,7 @@ class UserController extends Controller
         $this->manageable($user);
         $password = AccountPassword::reset($user);
 
-        return back()->with('status', 'Kata sandi sementara: '.$password);
+        return back()->with('credentials', encrypt([$user->username, $password]));
     }
 
     public function toggle(User $user)
@@ -99,17 +103,17 @@ class UserController extends Controller
 
     public function restore(int $id)
     {
-        $password = DB::transaction(function () use ($id): string {
+        $credentials = DB::transaction(function () use ($id): string {
             $user = User::onlyTrashed()->lockForUpdate()->findOrFail($id);
             $this->manageable($user);
             $user->restore();
             $password = AccountPassword::reset($user);
             Audit::record('user.restored', $user);
 
-            return $password;
+            return encrypt([$user->username, $password]);
         });
 
-        return redirect()->route('users.index')->with('status', 'Kata sandi sementara: '.$password);
+        return redirect()->route('users.index')->with('credentials', $credentials);
     }
 
     public function destroy(User $user)

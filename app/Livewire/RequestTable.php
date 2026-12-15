@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,6 +19,7 @@ class RequestTable extends Component
 
     public string $search = '';
 
+    #[Url]
     public string $status = '';
 
     public string $type = '';
@@ -59,6 +61,6 @@ class RequestTable extends Component
                     ->orWhereHas('user', fn ($p) => $p->where('name', 'like', $like)));
             });
 
-        return view('livewire.request-table', ['letters' => $query->latest($date)->orderByDesc('id')->paginate(15), 'types' => LetterType::withTrashed()->when(! $admin, fn ($q) => $q->whereIn('target_role',['semua', $user->role->value]))->orderBy('name')->get(), 'admin' => $admin]);
+        return view('livewire.request-table', ['letters' => $query->latest($date)->orderByDesc('id')->paginate(15), 'types' => LetterType::withTrashed()->when(! $admin, fn ($q) => $q->whereIn('target_role', ['semua', $user->role->value]))->orderBy('name')->get(), 'admin' => $admin]);
     }
 }
