@@ -95,3 +95,9 @@
     .compact td { @apply block p-0 border-0; overflow-wrap:anywhere }
     .compact td a { @apply inline-flex items-center min-h-11 }
 }
+
+.paper { @apply max-w-3xl mx-auto bg-white border p-4 sm:p-12; font:11pt "DejaVu Sans",sans-serif }
+.paper > div { margin-top:0 }
+form.filters > * { margin-top:0!important }
+#type-form :focus { scroll-margin-bottom:9rem }
+fieldset { min-inline-size:0 }

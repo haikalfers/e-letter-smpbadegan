@@ -30,6 +30,12 @@ class RequestTable extends Component
 
     public string $requester = '';
 
+    public function resetFilters(): void
+    {
+        $this->reset('search', 'requester', 'status', 'type', 'from', 'until');
+        $this->resetPage();
+    }
+
     public function updated(): void
     {
         $this->resetPage();

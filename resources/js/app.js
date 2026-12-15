@@ -1,3 +1,4 @@
+import './editor'
 const title = document.querySelector('h1')?.textContent.trim()
 if (title) {
     document.title = title + ' · E-Surat'
