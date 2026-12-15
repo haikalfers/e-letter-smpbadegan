@@ -118,7 +118,7 @@ class AccountLifecycleTest extends TestCase
             $profile = $user->studentProfile()->create(['nis' => 'test-'.$user->id]);
             $this->visit($staff, 'DELETE', route('users.destroy', $user))->assertRedirect();
             $this->visit($staff, 'POST', route('users.restore', $user->id))->assertRedirect();
-            $temporary = str(session('status'))->after('Kata sandi sementara: ')->toString();
+            $temporary = decrypt(session('credentials'))[1];
             $restored = $user->fresh();
             $this->assertSame($active, $restored->is_active);
             $this->assertTrue($restored->must_change_password);
