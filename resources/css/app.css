@@ -18,7 +18,7 @@
     a { @apply text-emerald-800 font-semibold hover:underline underline-offset-4 }
     label { @apply block min-w-0 font-medium }
     input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea {
-        @apply block w-full min-w-0 rounded-lg border border-slate-400 bg-white p-2.5 mt-1 font-normal text-base focus:border-emerald-700 focus:ring-emerald-700;
+        @apply block w-full min-w-0 rounded-lg border border-slate-500 bg-white p-2.5 mt-1 font-normal text-base focus:border-emerald-700 focus:ring-emerald-700;
     }
     select { @apply pr-8 }
     input[type=checkbox] { @apply rounded text-emerald-700 mr-2 }
@@ -52,7 +52,7 @@
     .icon { @apply shrink-0 inline-flex }
     .icon svg { @apply w-5 h-5 }
     .secondary,.quiet { @apply bg-white text-emerald-900 hover:bg-slate-100 }
-    .secondary { @apply border border-slate-300 }
+    .secondary { @apply border border-slate-500 }
     .quiet { @apply px-3 }
     .danger { @apply bg-red-700 hover:bg-red-800 }
     .brand { @apply flex items-center gap-3 text-xl font-bold text-emerald-900 }
@@ -101,3 +101,27 @@
 form.filters > * { margin-top:0!important }
 #type-form :focus { scroll-margin-bottom:9rem }
 fieldset { min-inline-size:0 }
+
+@media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important }
+}
+@media(max-width:420px) {
+    .stat { @apply px-3 text-[13px] }
+    .tabs button { @apply px-2 }
+    #type-form .sticky { @apply static }
+}
+[aria-invalid=true] { border-color:#b91c1c!important }
+
+.table-action { @apply inline-flex items-center gap-2 min-h-10 }
+.table-action svg { @apply w-4 h-4 }
+.account summary::-webkit-details-marker { display:none }
+@media(max-width:639px) {
+    .compact tr:has(.table-action) { @apply gap-1 }
+    .compact table,.compact tbody { @apply block }
+}
+
+.icon[hidden] { display:none }
+
+@media(max-width:639px) {
+    .compact td.mobile-optional { display:none }
+}

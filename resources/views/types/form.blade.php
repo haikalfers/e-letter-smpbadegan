@@ -9,7 +9,7 @@
 <section class="panel" id="info">
 <h2>Informasi jenis surat</h2>
 <div class="fields">
-@foreach(['name'=>'Nama','slug'=>'Identitas URL (otomatis jika kosong)','code'=>'Kode klasifikasi','description'=>'Keterangan','sort_order'=>'Urutan'] as $key=>$label)<label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,$type->$key) }}"></label>@endforeach
+@foreach(['name'=>'Nama','slug'=>'Identitas URL (otomatis jika kosong)','code'=>'Kode klasifikasi','description'=>'Keterangan','sort_order'=>'Urutan'] as $key=>$label)<x-field :name="$key" :label="$label" :value="$type->$key" />@endforeach
 <label>Pemohon<select name="target_role">@foreach(['siswa','guru','semua'] as $role)<option @selected(old('target_role',$type->target_role)===$role)>{{ $role }}</option>@endforeach</select></label>
 @foreach(['is_active'=>'Aktif','requires_attachment'=>'Wajib melampirkan berkas'] as $key=>$label)<label><input type="checkbox" name="{{ $key }}" value="1" @checked(old($key,$type->$key))> {{ $label }}</label>@endforeach
 </div>
@@ -42,7 +42,7 @@
         </select>
     </label>
 </div>
-<label>Isi template<textarea name="template" rows="14">{{ old('template',$type->template) }}</textarea></label>
+<label>Isi template<textarea name="template" rows="14">{{ old('template',$type->template) }}</textarea>@error('template')<small class="text-red-800">{{ $message }}</small>@enderror</label>
 </section>
 <div class="actions sticky bottom-0 bg-white border-t p-3"><button class="secondary" type="submit" formaction="{{ route('types.preview',$type->exists?$type:[]) }}" formtarget="_blank">Pratinjau draf</button> <button>Simpan jenis surat</button></div></form>
 @if($type->exists)

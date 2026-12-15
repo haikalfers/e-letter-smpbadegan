@@ -7,7 +7,31 @@
 <label>Status akun<select wire:model.live="active"><option value="">Semua</option><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label></x-filters>
 <div class="actions">@if($role!=='deleted')<a class="button" href="{{ route('users.create',['role'=>$role]) }}">Tambah {{ $role }}</a>@endif
 <a href="{{ route('users.create',['role'=>'admin']) }}">Tambah admin</a></div>
-<x-table class="compact"><thead><tr><th>Nama</th><th>Identitas</th><th>Status</th><th></th></tr></thead><tbody>
-@forelse($users as $user)<tr wire:key="user-{{ $user->id }}"><td><strong>{{ $user->name }}</strong><small>{{ $user->username }}</small></td><td>{{ $user->studentProfile?->nis ?? $user->teacherProfile?->nip ?? $user->username }}</td><td>{{ $user->is_active?'Aktif':'Nonaktif' }}</td><td>@if($user->trashed())<form method="post" action="{{ route('users.restore',$user->id) }}">@csrf<button data-confirm="Pulihkan akun ini?">Pulihkan</button></form>@else<a href="{{ route('users.edit',$user) }}">Kelola</a>@endif</td></tr>
-@empty<tr><td colspan="4"><x-empty>Tidak ada akun yang sesuai. Coba reset filter.</x-empty></td></tr>@endforelse
-</tbody></x-table>{{ $users->links() }}</div>
+<x-table class="compact">
+    <thead><tr><th>Nama</th><th>Identitas</th><th>Status</th><th>Tindakan</th></tr></thead>
+    <tbody>
+        @forelse($users as $user)
+            <tr wire:key="user-{{ $user->id }}">
+                <td><strong>{{ $user->name }}</strong><small>{{ $user->username }}</small></td>
+                <td>{{ $user->studentProfile?->nis ?? $user->teacherProfile?->nip ?? '—' }}</td>
+                <td>
+                    <span class="badge {{ $user->is_active ? 'selesai' : 'dibatalkan' }}">
+                        {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
+                    </span>
+                </td>
+                <td>
+                    @if($user->trashed())
+                        <form method="post" action="{{ route('users.restore',$user->id) }}">@csrf
+                            <button data-confirm="Pulihkan akun ini?">Pulihkan</button>
+                        </form>
+                    @else
+                        <a class="table-action" href="{{ route('users.edit',$user) }}">Kelola <x-icon name="arrow-right" /></a>
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="4"><x-empty>Tidak ada akun yang sesuai. Coba reset filter.</x-empty></td></tr>
+        @endforelse
+    </tbody>
+</x-table>
+{{ $users->onEachSide(1)->links('components.pagination',['reactive'=>true]) }}</div>

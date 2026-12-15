@@ -12,5 +12,16 @@ return [
     'distinct' => 'Nilai :attribute harus unik.', 'accepted' => 'Centang konfirmasi sebelum melanjutkan.', 'enum' => 'Pilihan :attribute tidak valid.',
     'file' => ':attribute harus berupa berkas.', 'mimes' => 'Jenis berkas :attribute harus :values.', 'image' => ':attribute harus berupa gambar.',
     'dimensions' => 'Ukuran dimensi gambar tidak sesuai.', 'uploaded' => 'Berkas gagal diunggah.', 'prohibited' => 'Isian :attribute tidak tersedia pada formulir ini.',
-    'attributes' => ['username' => 'Nama pengguna', 'password' => 'Kata sandi', 'current_password' => 'Kata sandi saat ini', 'name' => 'Nama', 'role' => 'Peran', 'email' => 'Surel', 'status' => 'Status', 'note' => 'Catatan', 'fields_schema' => 'Skema isian', 'template' => 'Template', 'code' => 'Kode', 'subject' => 'Perihal', 'file' => 'Berkas', 'scan' => 'Pindaian', 'number_format' => 'Format nomor', 'school_code' => 'Kode sekolah', 'school_name' => 'Nama sekolah', 'letter_number' => 'Nomor surat', 'letter_date' => 'Tanggal surat', 'sender' => 'Pengirim', 'destination' => 'Tujuan', 'received_date' => 'Tanggal diterima', 'uploads' => 'Lampiran', 'data' => 'Data pengajuan', 'from' => 'Tanggal awal', 'until' => 'Tanggal akhir'],
+    'exists' => 'Pilihan :attribute tidak ditemukan.',
+    'after_or_equal' => ':attribute tidak boleh sebelum :date.',
+    'attributes' => [
+        ...config('profiles.siswa'), ...config('profiles.guru'),
+        'fields_schema.*.label' => 'Label isian', 'fields_schema.*.key' => 'Kunci isian', 'fields_schema.*.type' => 'Tipe isian',
+        'fields_schema.*.options' => 'Daftar pilihan', 'fields_schema.*.options.*' => 'Opsi', 'fields_schema.*.required' => 'Ketentuan wajib',
+        'target_role' => 'Pemohon', 'description' => 'Keterangan', 'slug' => 'Identitas URL', 'sort_order' => 'Urutan',
+        'letterhead' => 'Kop surat', 'principal_name' => 'Nama kepala sekolah', 'principal_nip' => 'NIP kepala sekolah',
+        'principal_title' => 'Jabatan penandatangan', 'city' => 'Kota', 'school_address' => 'Alamat sekolah',
+        'classification_code' => 'Kode klasifikasi', 'automatic_number' => 'Nomor otomatis', 'notes' => 'Catatan',
+        'action' => 'Tindakan', 'type' => 'Jenis surat', 'q' => 'Pencarian', 'user_id' => 'Pemohon', 'letter_type_id' => 'Jenis surat',
+        'username' => 'Nama pengguna', 'password' => 'Kata sandi', 'current_password' => 'Kata sandi saat ini', 'name' => 'Nama', 'role' => 'Peran', 'email' => 'Surel', 'status' => 'Status', 'note' => 'Catatan', 'fields_schema' => 'Skema isian', 'template' => 'Template', 'code' => 'Kode', 'subject' => 'Perihal', 'file' => 'Berkas', 'scan' => 'Pindaian', 'number_format' => 'Format nomor', 'school_code' => 'Kode sekolah', 'school_name' => 'Nama sekolah', 'letter_number' => 'Nomor surat', 'letter_date' => 'Tanggal surat', 'sender' => 'Pengirim', 'destination' => 'Tujuan', 'received_date' => 'Tanggal diterima', 'uploads' => 'Lampiran', 'data' => 'Data pengajuan', 'from' => 'Tanggal awal', 'until' => 'Tanggal akhir'],
 ];
