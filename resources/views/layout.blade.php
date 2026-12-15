@@ -1,15 +1,33 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title', 'E-Surat') · SMPN 1 Badegan</title>@vite('resources/css/app.css')@livewireStyles</head>
-<body><header><strong>SMPN 1 Badegan</strong><span>Layanan E-Surat</span></header><div class="shell">
-@auth
-<details class="drawer" open><summary>Menu layanan</summary><nav>
-@foreach(config('navigation.'.(auth()->user()->role->value === 'admin' ? 'admin' : 'requester')) as $label => $route)
-@if(Route::has($route))<a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>@else<span>{{ $label }}</span>@endif
-@endforeach
-<a href="{{ route('profile.edit') }}">Profil saya</a><a href="{{ route('password.edit') }}">Ubah kata sandi</a>
-<form method="post" action="{{ route('logout') }}">@csrf<button>Keluar</button></form>
-</nav></details>
-@endauth
-<main>@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
-@if($errors->any())<ul role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
-@yield('content')</main></div>@livewireScripts
-<script>const menu=document.querySelector('.drawer');if(menu && matchMedia('(max-width: 720px)').matches)menu.open=false;</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@yield('title', 'E-Surat') · SMPN 1 Badegan</title>
+    @vite(['resources/css/app.css','resources/js/app.js'])
+    @livewireStyles
+</head>
+<body>
+@if(!auth()->check() || auth()->user()->must_change_password)
+    <x-guest>@yield('content')</x-guest>
+@else
+    <a class="sr-only focus:not-sr-only" href="#content">Lewati navigasi</a>
+    <aside class="hidden lg:block"><x-brand /><x-sidebar /></aside>
+    <dialog id="drawer" aria-label="Menu layanan">
+        <div class="actions justify-between"><x-brand />
+            <button class="quiet" autofocus aria-label="Tutup menu" onclick="drawer.close()"><x-icon name="x" /></button>
+        </div>
+        <x-sidebar />
+    </dialog>
+    <div class="lg:pl-64">
+        <x-topbar />
+        <main id="content">
+            <x-feedback />
+            @yield('content')
+        </main>
+    </div>
+    <x-confirmation />
+@endif
+@livewireScripts
+</body>
+</html>
