@@ -15,6 +15,6 @@ export default defineConfig({
         headless: true,
         launchOptions: { executablePath: process.env.E2E_CHROMIUM },
         screenshot: 'only-on-failure',
-        trace: 'retain-on-failure',
+        trace: 'off',
     },
 });

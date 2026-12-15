@@ -59,6 +59,7 @@ test('FT-07 admin memproses, merevisi, menolak, menerbitkan dan memeriksa audit'
 
         await student.goto(cancelled);
         await student.getByRole('button', { name: 'Batalkan pengajuan' }).click();
+        await student.getByRole('dialog').getByRole('button', { name: 'Lanjutkan' }).click();
         await expect(student.locator('main ol li').last()).toContainText('Dibatalkan');
         await expect(student.getByRole('button', { name: 'Batalkan pengajuan' })).toHaveCount(0);
 

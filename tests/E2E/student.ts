@@ -6,7 +6,16 @@ export async function fillLogin(page: Page, scenario: string) {
 
     await page.goto('/login');
     await page.getByLabel('Nama pengguna (NIS/NIP)').fill('e2e-' + scenario);
-    await page.getByLabel('Kata sandi').fill(password);
+    const field = page.getByLabel('Kata sandi');
+    await expect(field).toHaveAttribute('type', 'password');
+    await expect(field).toBeEditable();
+    await field.click();
+    // Playwright includes fill arguments in HTML step titles.
+    await field.evaluate((input: HTMLInputElement, secret) => {
+        input.value = secret;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, password);
     await page.getByRole('button', { name: 'Masuk' }).click();
 }
 

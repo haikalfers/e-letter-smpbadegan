@@ -54,6 +54,7 @@ test('FT-08 nomor unik dan tetap, PDF milik pemohon serta snapshot historis', as
         expect(secondNumber).toMatch(/E2E\/\d+\//);
         expect(secondNumber).not.toBe(number);
 
+        await student.getByLabel('Menu akun').click();
         await student.getByRole('link', { name: 'Profil saya' }).click();
         await student.getByLabel('Nama', { exact: true }).fill('NamaBaruSesudahTerbit');
         await student.getByRole('button', { name: 'Simpan profil' }).click();

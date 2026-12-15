@@ -88,6 +88,13 @@ class AdministrationTest extends TestCase
         }
         $this->post(route('users.store'), ['role' => 'guru', 'username' => 'manual', 'name' => 'Guru', 'nip' => '00234'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('users', ['username' => 'manual']);
+        [$login, $password] = decrypt(session('credentials'));
+        $this->assertSame('manual', $login);
+        $this->assertFalse(str_contains(serialize(session()->all()), $password));
+        $html = $this->get(route('users.index'))->assertOk()->getContent();
+        $this->assertTrue(str_contains($html, 'value="manual"'));
+        $this->assertTrue(str_contains($html, 'value="'.$password.'"'));
+        $this->get(route('users.index'))->assertDontSee('id="credentials"', false);
     }
 
     public function test_admin_can_build_a_type_and_file_on_behalf_of_a_teacher(): void

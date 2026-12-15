@@ -36,8 +36,8 @@ test('FT-09 register masuk dan keluar dapat dicari, diedit dan dibatalkan dengan
         const editURL = page.url();
         const fileURL = (await page.getByRole('link', { name: 'Unduh berkas tersimpan' }).getAttribute('href'))!;
         expect(await (await page.request.get(fileURL)).body()).toEqual(image.buffer);
-        page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', { name: 'Batalkan surat' }).click();
+        await page.getByRole('dialog').getByRole('button', { name: 'Lanjutkan' }).click();
         await expect(row).toContainText('Dibatalkan');
         if (agenda) await expect(row.getByRole('cell').first()).toHaveText(agenda);
         await page.goto(editURL);
@@ -63,7 +63,7 @@ test('FT-09 arsip surat terbit memuat surat selesai dan mendukung filter', async
         await loginAdmin(page);
         await page.goto(issued);
         const pdf = await issueRequest(page);
-        await page.getByRole('link', { name: 'Arsip', exact: true }).click();
+        await page.getByRole('link', { name: 'Arsip Surat Terbit', exact: true }).click();
         await page.getByLabel('Nama pemohon').fill('Pengguna Sintetis archive');
         const rows = page.getByRole('row').filter({ hasText: 'Pengguna Sintetis archive' });
         await expect(rows).toHaveCount(1);

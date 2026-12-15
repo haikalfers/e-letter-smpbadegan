@@ -95,3 +95,10 @@ foreach ([
         'status' => $status,
     ]);
 }
+
+User::factory()->create([
+    'username' => 'e2e-first-login',
+    'name' => 'Siswa Sintetis Baru',
+    'password' => getenv('E2E_PASSWORD'),
+    'must_change_password' => true,
+]);

@@ -4,7 +4,7 @@ import { loginAdmin, loginStudent } from './student';
 
 test('FT-10 rekap deterministik, kombinasi filter dan ekspor CSV', async ({ page }) => {
     await loginAdmin(page);
-    await page.getByRole('link', { name: 'Rekap', exact: true }).click();
+    await page.getByRole('link', { name: 'Rekap Laporan', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Rekap pengajuan' })).toBeVisible();
     const from = page.getByLabel('Dari tanggal');
     const until = page.getByLabel('Sampai tanggal');
