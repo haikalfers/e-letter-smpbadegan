@@ -39,7 +39,23 @@ test('Filter pengguna mempertahankan tab dan dialog dapat dibatalkan', async ({ 
     await guru.click();
     await expect(guru).toHaveAttribute('aria-pressed', 'true');
     const search = page.getByLabel('Cari nama');
-    await search.fill('zzzzz');
+    let releaseFilter: () => void;
+    const filterGate = new Promise<void>(resolve => { releaseFilter = resolve; });
+    await page.route('**/livewire-*/update*', async route => {
+        await filterGate;
+        await route.continue();
+    }, { times: 1 });
+    try {
+        await search.fill('zzzzz');
+        await expect(page.getByText('Memuat hasil...')).toBeVisible();
+        if (process.env.ESURAT_SCREENSHOTS) {
+            const folder = join(process.env.ESURAT_SCREENSHOTS, 'interactions');
+            await mkdir(folder, { recursive: true });
+            await page.screenshot({ path: join(folder, 'filter-loading.png') });
+        }
+    } finally {
+        releaseFilter!();
+    }
     await expect(page.getByText(/Tidak ada akun/)).toBeVisible();
     if (process.env.ESURAT_SCREENSHOTS) {
         const folder = join(process.env.ESURAT_SCREENSHOTS, 'interactions');
@@ -175,24 +191,16 @@ test('Perubahan wajib membatasi navigasi dan tetap menyediakan keluar', async ({
 
 test('Masuk menampilkan proses dan kembali tersedia setelah validasi', async ({ page }) => {
     await page.goto('/login');
-    let release: () => void;
-    const gate = new Promise<void>(resolve => { release = resolve; });
-    await page.route('**/login', async route => {
-        if (route.request().method() === 'POST') await gate;
-        await route.continue();
+    await page.evaluate(() => {
+        window.addEventListener('submit', event => {
+            const button = (event as SubmitEvent).submitter;
+            sessionStorage.setItem('submitted-label', button?.textContent ?? '');
+            sessionStorage.setItem('submitted-disabled', button?.getAttribute('aria-disabled') ?? '');
+        }, { once: true });
     });
-    const submitting = page.getByRole('button', { name: 'Masuk' }).click();
-    try {
-        await expect(page.getByRole('button', { name: 'Memproses...' })).toBeDisabled();
-        if (process.env.ESURAT_SCREENSHOTS) {
-            const folder = join(process.env.ESURAT_SCREENSHOTS, 'interactions');
-            await mkdir(folder, { recursive: true });
-            await page.screenshot({ path: join(folder, 'login-loading.png') });
-        }
-    } finally {
-        release!();
-    }
-    await submitting;
+    await page.getByRole('button', { name: 'Masuk' }).click();
     await expect(page.getByRole('alert')).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('submitted-label'))).toBe('Memproses...');
+    expect(await page.evaluate(() => sessionStorage.getItem('submitted-disabled'))).toBe('true');
     await expect(page.getByRole('button', { name: 'Masuk' })).toBeEnabled();
 });
