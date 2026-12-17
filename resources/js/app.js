@@ -63,3 +63,26 @@ if (credentials) {
         }
     }
 }
+
+const pendingForms = new Map()
+document.addEventListener('submit', event => {
+    if (pendingForms.has(event.target)) {
+        event.preventDefault()
+        return
+    }
+    const button = event.submitter
+    if (event.defaultPrevented || !button?.dataset.busyLabel) return
+    pendingForms.set(event.target, { button, label: button.textContent })
+    button.style.minWidth = button.offsetWidth + 'px'
+    button.setAttribute('aria-disabled', 'true')
+    button.textContent = button.dataset.busyLabel
+})
+
+window.addEventListener('pageshow', () => {
+    for (const { button, label } of pendingForms.values()) {
+        button.textContent = label
+        button.style.removeProperty('min-width')
+        button.removeAttribute('aria-disabled')
+    }
+    pendingForms.clear()
+})

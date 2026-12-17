@@ -18,5 +18,5 @@
 @endswitch
 @error(($field['type']==='file'?'uploads.':'data.').$key)<small class="text-red-800">{{ $message }}</small>@enderror
 </label>@endforeach
-<button>Kirim pengajuan</button></form>@endif
+<button data-busy-label="Memproses...">Kirim pengajuan</button></form>@endif
 @endsection

@@ -143,3 +143,30 @@ fieldset { min-inline-size:0 }
 .quick-links .icon:first-child { @apply rounded-lg bg-emerald-50 p-2 text-emerald-800 }
 .quick-links .icon:last-child { @apply ml-auto -rotate-90 text-slate-500 }
 .quick-links .icon:last-child svg { @apply h-4 w-4 }
+
+.activity-event { @apply relative pl-11 pb-5 last:pb-0 }
+.activity-event:not(:last-child)::before { content:""; @apply absolute left-4 inset-y-0 border-l border-slate-300 }
+.activity-marker { @apply absolute top-0 left-0 grid h-8 w-8 place-items-center rounded-full }
+.activity-marker svg { @apply w-4 h-4 }
+.activity-event small { @apply my-1 text-slate-600 }
+.panel { @apply shadow-sm }
+.quick-links a:focus-visible { outline-offset:-3px }
+[role=status] .icon,[role=alert] .icon { vertical-align:middle }
+@media (prefers-reduced-motion:no-preference) {
+    :is(.button,button,input,select,textarea,.stat,.quick-links a,.account a,aside nav a,tbody tr) {
+        transition:background-color 150ms ease-out,border-color 150ms ease-out,box-shadow 150ms ease-out;
+    }
+    .quick-links .icon:last-child,.account summary>.icon { transition:transform 160ms ease-out }
+    .account[open] summary>.icon { transform:rotate(180deg) }
+    dialog[open] { animation:dialog-enter 180ms ease-out }
+    #drawer[open] { animation:drawer-enter 240ms ease-out }
+    dialog[open]::backdrop,[role=status],[role=alert] { animation:fade-in 150ms ease-out }
+    .account[open] .panel { animation:menu-enter 150ms ease-out }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .quick-links a:hover .icon:last-child { transform:translateX(3px) rotate(-90deg) }
+}
+@keyframes fade-in { from { opacity:0 } }
+@keyframes menu-enter { from { opacity:0; transform:translateY(-4px) } }
+@keyframes drawer-enter { from { transform:translateX(-100%) } }
+@keyframes dialog-enter { from { opacity:0; transform:scale(.98) } }

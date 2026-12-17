@@ -4,6 +4,7 @@
 <label>Jenis surat<select wire:model.live="type"><option value="">Semua</option>@foreach($types as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</select></label>
 @unless($archive)<label>Status<select wire:model.live="status"><option value="">Semua</option>@foreach(App\Enums\RequestStatus::cases() as $item)<option value="{{ $item->value }}">{{ ucfirst(str_replace('_',' ',$item->value)) }}</option>@endforeach</select></label>@endunless
 <label>Dari tanggal<input type="date" wire:model.live="from"></label><label>Sampai tanggal<input type="date" wire:model.live="until"></label></x-filters>
+<small wire:loading.delay wire:target="search,requester,status,type,from,until,resetFilters" aria-live="polite">Memuat hasil...</small>
 <x-table class="compact">
     <thead><tr><th>Tiket</th><th>Pemohon</th><th>Jenis surat</th><th>Status</th><th>Nomor surat</th></tr></thead>
     <tbody>
@@ -25,7 +26,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="5"><x-empty>Tidak ada pengajuan yang sesuai.</x-empty></td></tr>
+            <tr><td colspan="5"><x-empty>@if($search !== '' || $requester !== '')Tidak ada pengajuan yang sesuai.<small>Coba kata kunci lain.</small>@elseif($status || $type || $from || $until)Tidak ada pengajuan yang sesuai.<small>Coba reset filter.</small>@else{{ $archive ? 'Belum ada surat terbit.' : 'Belum ada pengajuan.' }}@endif</x-empty></td></tr>
         @endforelse
     </tbody>
 </x-table>

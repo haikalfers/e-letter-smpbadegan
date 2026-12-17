@@ -21,9 +21,10 @@
 </section>
 <section class="panel">
 <h2>Riwayat status</h2>
-<ol class="space-y-4">
+<ol class="activity-list">
     @forelse($letter->logs as $log)
-        <li class="border-l-2 pl-4">
+        <li class="activity-event">
+            <span class="activity-marker {{ $log->to_status->value }}"><x-icon :name="['diajukan'=>'inbox','perlu_revisi'=>'pen-line','diproses'=>'clock','selesai'=>'circle-check','ditolak'=>'circle-x','dibatalkan'=>'ban'][$log->to_status->value]" /></span>
             <x-status :status="$log->to_status" />
             <small>{{ $log->created_at->format('d/m/Y H:i') }} · {{ $log->actor?->name }}</small>
             {{ $log->note }}
@@ -36,7 +37,7 @@
 @can('cancel',$letter)<form method="post" action="{{ route('requests.cancel',$letter) }}">@csrf<button class="danger" data-confirm="Batalkan pengajuan ini?">Batalkan pengajuan</button></form>@endcan
 @can('revise',$letter)<a class="button" href="{{ route('requests.edit',$letter) }}">Perbaiki pengajuan</a>@endcan
 @can('process',$letter) @if(in_array($letter->status->value,['diajukan','diproses']))
-<form class="panel" method="post" action="{{ route('requests.process',$letter) }}">@csrf<h2>Kelola pengajuan</h2><label>Tindakan<select name="status">@if($letter->status->value==='diajukan')<option value="diproses">Proses</option>@endif<option value="perlu_revisi">Minta revisi</option><option value="ditolak">Tolak</option></select></label><label>Catatan atau alasan<textarea name="note"></textarea></label><button>Simpan tindakan</button></form>@endif @endcan
+<form class="panel" method="post" action="{{ route('requests.process',$letter) }}">@csrf<h2>Kelola pengajuan</h2><label>Tindakan<select name="status">@if($letter->status->value==='diajukan')<option value="diproses">Proses</option>@endif<option value="perlu_revisi">Minta revisi</option><option value="ditolak">Tolak</option></select></label><label>Catatan atau alasan<textarea name="note"></textarea></label><button data-busy-label="Menyimpan...">Simpan tindakan</button></form>@endif @endcan
 @includeIf('letters.actions')
 </div></div>
 @endsection

@@ -7,6 +7,7 @@
 <label>Status akun<select wire:model.live="active"><option value="">Semua</option><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label></x-filters>
 <div class="actions">@if($role!=='deleted')<a class="button" href="{{ route('users.create',['role'=>$role]) }}">Tambah {{ $role }}</a>@endif
 <a href="{{ route('users.create',['role'=>'admin']) }}">Tambah admin</a></div>
+<small wire:loading.delay wire:target="search,role,className,active,resetFilters" aria-live="polite">Memuat hasil...</small>
 <x-table class="compact">
     <thead><tr><th>Nama</th><th>Identitas</th><th>Status</th><th>Tindakan</th></tr></thead>
     <tbody>
