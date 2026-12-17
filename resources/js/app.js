@@ -24,6 +24,9 @@ document.addEventListener('submit', event => {
     if (!question || !confirmation) return
     event.preventDefault()
     confirmation.querySelector('h2').textContent = question
+    const action = confirmation.querySelector('[value=yes]')
+    action.textContent = event.submitter?.textContent.trim() || 'Lanjutkan'
+    action.classList.toggle('danger', event.submitter?.classList.contains('danger') ?? false)
     confirmation.returnValue = ''
     confirmation.addEventListener('close', () => {
         if (confirmation.returnValue === 'yes') form.submit()
@@ -78,11 +81,13 @@ document.addEventListener('submit', event => {
     button.textContent = button.dataset.busyLabel
 })
 
-window.addEventListener('pageshow', () => {
+function restoreSubmitButtons() {
     for (const { button, label } of pendingForms.values()) {
         button.textContent = label
         button.style.removeProperty('min-width')
         button.removeAttribute('aria-disabled')
     }
     pendingForms.clear()
-})
+}
+window.addEventListener('pageshow', restoreSubmitButtons)
+window.navigation?.addEventListener('navigateerror', restoreSubmitButtons)

@@ -7,6 +7,6 @@
 @endif
 @foreach(['letter_number'=>'Nomor surat',$party=>$label,'subject'=>'Perihal','letter_date'=>'Tanggal surat'] as $key=>$text)<label>{{ $text }}<input name="{{ $key }}" type="{{ $key==='letter_date'?'date':'text' }}" value="{{ old($key,$record->$key) }}"></label>@endforeach
 @if($prefix==='incoming')<label>Tanggal diterima<input name="received_date" type="date" value="{{ old('received_date',$record->received_date) }}"></label>@endif
-<label>Catatan<textarea name="notes">{{ old('notes',$record->notes) }}</textarea></label><label>Pindaian surat (PDF/JPG/PNG, maksimal 2 MB)<input type="file" name="scan" accept=".jpg,.jpeg,.pdf,.png"></label>@unless($record->is_cancelled)<button>Simpan</button>@endunless</fieldset></form>
+<label>Catatan<textarea name="notes">{{ old('notes',$record->notes) }}</textarea></label><label>Pindaian surat (PDF/JPG/PNG, maksimal 2 MB)<input type="file" name="scan" accept=".jpg,.jpeg,.pdf,.png"></label>@unless($record->is_cancelled)<button data-busy-label="Menyimpan...">Simpan</button>@endunless</fieldset></form>
 @if($record->file_path)<a href="{{ route($prefix.'.download',$record) }}">Unduh berkas tersimpan</a>@endif
 @if($record->exists && !$record->is_cancelled)<form method="post" action="{{ route($prefix.'.destroy',$record) }}" data-confirm="Batalkan surat ini?">@csrf @method('DELETE')<button class="danger">Batalkan surat</button></form>@endif @endsection

@@ -44,7 +44,7 @@
 </div>
 <label>Isi template<textarea name="template" rows="14">{{ old('template',$type->template) }}</textarea>@error('template')<small class="text-red-800">{{ $message }}</small>@enderror</label>
 </section>
-<div class="actions sticky bottom-0 bg-white border-t p-3"><button class="secondary" type="submit" formaction="{{ route('types.preview',$type->exists?$type:[]) }}" formtarget="_blank">Pratinjau draf</button> <button>Simpan jenis surat</button></div></form>
+<div class="actions sticky bottom-0 bg-white border-t p-3"><button class="secondary" type="submit" formaction="{{ route('types.preview',$type->exists?$type:[]) }}" formtarget="_blank">Pratinjau draf</button> <button data-busy-label="Menyimpan...">Simpan jenis surat</button></div></form>
 @if($type->exists)
 @includeIf('types.preview')
 <form method="post" action="{{ route('types.destroy',$type) }}" data-confirm="Hapus jenis surat ini?">@csrf @method('DELETE')<button class="danger">Hapus jenis surat</button></form>@endif

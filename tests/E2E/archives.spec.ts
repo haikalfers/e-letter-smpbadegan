@@ -37,7 +37,7 @@ test('FT-09 register masuk dan keluar dapat dicari, diedit dan dibatalkan dengan
         const fileURL = (await page.getByRole('link', { name: 'Unduh berkas tersimpan' }).getAttribute('href'))!;
         expect(await (await page.request.get(fileURL)).body()).toEqual(image.buffer);
         await page.getByRole('button', { name: 'Batalkan surat' }).click();
-        await page.getByRole('dialog').getByRole('button', { name: 'Lanjutkan' }).click();
+        await page.getByRole('dialog').getByRole('button', { name: 'Batalkan surat' }).click();
         await expect(row).toContainText('Dibatalkan');
         if (agenda) await expect(row.getByRole('cell').first()).toHaveText(agenda);
         await page.goto(editURL);

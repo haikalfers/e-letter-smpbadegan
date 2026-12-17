@@ -31,7 +31,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="4"><x-empty>Tidak ada akun yang sesuai. Coba reset filter.</x-empty></td></tr>
+            <tr><td colspan="4"><x-empty>@if($search !== '' || $className !== '' || $active !== '')Tidak ada akun yang sesuai. Coba reset filter.@elseTidak ada akun dalam kategori ini.@endif</x-empty></td></tr>
         @endforelse
     </tbody>
 </x-table>
