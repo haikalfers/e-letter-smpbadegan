@@ -41,6 +41,11 @@ test('Filter pengguna mempertahankan tab dan dialog dapat dibatalkan', async ({ 
     const search = page.getByLabel('Cari nama');
     await search.fill('zzzzz');
     await expect(page.getByText(/Tidak ada akun/)).toBeVisible();
+    if (process.env.ESURAT_SCREENSHOTS) {
+        const folder = join(process.env.ESURAT_SCREENSHOTS, 'interactions');
+        await mkdir(folder, { recursive: true });
+        await page.screenshot({ path: join(folder, 'empty-search.png') });
+    }
     await page.getByRole('button', { name: 'Reset Filter' }).click();
     await expect(search).toHaveValue('');
     await expect(guru).toHaveAttribute('aria-pressed', 'true');
@@ -77,7 +82,31 @@ for (const [device, width, height] of sizes) {
         await expect(page.getByLabel('Kata sandi')).toHaveAttribute('type', 'text');
         await loginAdmin(page);
         await capture(page, 'admin-dashboard');
+        const quickLinks = page.getByRole('navigation', { name: 'Akses cepat' }).getByRole('link');
+        await expect(quickLinks).toHaveText(['Arsip surat terbit', 'Catat surat masuk', 'Kelola pengguna']);
+        const first = await quickLinks.nth(0).boundingBox();
+        const second = await quickLinks.nth(1).boundingBox();
+        expect(first!.height).toBeGreaterThanOrEqual(44);
+        if (width >= 768) {
+            expect(first!.y).toBe(second!.y);
+        } else {
+            expect(first!.x).toBe(second!.x);
+            expect(second!.y).toBeGreaterThan(first!.y);
+        }
         if (device === 'desktop') {
+            await page.getByLabel('Menu akun').click();
+            await capture(page, 'account-menu');
+            await page.keyboard.press('Escape');
+            await expect(page.getByLabel('Menu akun')).toBeFocused();
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            for (const [w, h] of [[1366, 768], [1024, 768], [360, 800]]) {
+                await page.setViewportSize({ width: w, height: h });
+                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
+            }
+            await page.setViewportSize({ width, height });
+            await page.getByLabel('Menu akun').click();
+            expect(await page.locator('.account .panel').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+            await page.keyboard.press('Escape');
             await page.locator('.stat').filter({ hasText: 'Diajukan' }).click();
             await expect(page.getByRole('combobox', { name: 'Status', exact: true })).toHaveValue('diajukan');
             await page.getByRole('button', { name: 'Reset Filter' }).click();
@@ -113,6 +142,7 @@ for (const [device, width, height] of sizes) {
             const user = await browser.newPage({ baseURL, viewport: { width, height } });
             await loginStudent(user, scenario);
             await capture(user, scenario === 'teacher' ? 'teacher-dashboard' : 'student-dashboard');
+            await expect(user.getByRole('navigation', { name: 'Akses cepat' }).getByRole('link')).toHaveText(['Riwayat pengajuan', 'Surat terbit']);
             await expect(user.locator('a[href$="/admin/users"]')).toHaveCount(0);
             if (scenario === 'report') {
                 await openRequestForm(user);
@@ -140,4 +170,29 @@ test('Perubahan wajib membatasi navigasi dan tetap menyediakan keluar', async ({
     await page.getByRole('button', { name: 'Keluar' }).click();
     await page.goto('/beranda');
     await expect(page).toHaveURL(/\/login$/);
+});
+
+
+test('Masuk menampilkan proses dan kembali tersedia setelah validasi', async ({ page }) => {
+    await page.goto('/login');
+    let release: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/login', async route => {
+        if (route.request().method() === 'POST') await gate;
+        await route.continue();
+    });
+    const submitting = page.getByRole('button', { name: 'Masuk' }).click();
+    try {
+        await expect(page.getByRole('button', { name: 'Memproses...' })).toBeDisabled();
+        if (process.env.ESURAT_SCREENSHOTS) {
+            const folder = join(process.env.ESURAT_SCREENSHOTS, 'interactions');
+            await mkdir(folder, { recursive: true });
+            await page.screenshot({ path: join(folder, 'login-loading.png') });
+        }
+    } finally {
+        release!();
+    }
+    await submitting;
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Masuk' })).toBeEnabled();
 });
