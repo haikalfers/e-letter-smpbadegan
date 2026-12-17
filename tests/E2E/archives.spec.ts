@@ -28,7 +28,7 @@ test('FT-09 register masuk dan keluar dapat dicari, diedit dan dibatalkan dengan
         await page.getByLabel(/Cari nomor, perihal/).fill('Arsip diperbarui');
         await page.getByLabel('Dari tanggal').fill('2030-06-06');
         await page.getByRole('button', { name: 'Tampilkan' }).click();
-        await expect(page.getByText('Belum ada catatan surat.')).toBeVisible();
+        await expect(page.getByText('Tidak ada catatan yang cocok dengan pencarian.')).toBeVisible();
         await page.getByLabel('Dari tanggal').fill('2030-06-04');
         await page.getByRole('button', { name: 'Tampilkan' }).click();
         await expect(row).toContainText('Arsip diperbarui');
