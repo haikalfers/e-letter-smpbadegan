@@ -101,7 +101,7 @@ for (const [device, width, height] of sizes) {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             for (const [w, h] of [[1366, 768], [1024, 768], [360, 800]]) {
                 await page.setViewportSize({ width: w, height: h });
-                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
+                await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
             }
             await page.setViewportSize({ width, height });
             await page.getByLabel('Menu akun').click();
