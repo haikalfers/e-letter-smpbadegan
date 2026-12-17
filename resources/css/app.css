@@ -125,3 +125,21 @@ fieldset { min-inline-size:0 }
 @media(max-width:639px) {
     .compact td.mobile-optional { display:none }
 }
+
+.identity { @apply flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 text-white }
+.welcome { @apply p-5 sm:px-8 sm:py-5 }
+.welcome .button { @apply mt-3 bg-white text-emerald-900 hover:bg-emerald-50 }
+.welcome .button:focus-visible { outline-color:white!important }
+.envelope-art { @apply pointer-events-none hidden w-48 shrink-0 sm:block }
+.guest main { @apply overflow-hidden rounded-2xl p-0 shadow-lg }
+.guest-brand { @apply rounded-none px-5 py-6 sm:px-8 }
+.guest-brand .brand,.guest-brand small { @apply text-white }
+.guest-brand .brand>span { @apply bg-white/15 }
+.guest-brand .envelope-art { @apply block w-20 }
+.stat { @apply shadow-sm }
+.quick-links { @apply grid rounded-xl border border-slate-200 bg-white p-1 shadow-sm md:grid-flow-col md:auto-cols-fr }
+.quick-links a { @apply relative flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 font-semibold text-slate-800 hover:bg-emerald-50 hover:no-underline }
+.quick-links a+a::before { content:""; @apply absolute inset-x-3 top-0 border-t md:inset-x-auto md:inset-y-3 md:left-0 md:border-l md:border-t-0 }
+.quick-links .icon:first-child { @apply rounded-lg bg-emerald-50 p-2 text-emerald-800 }
+.quick-links .icon:last-child { @apply ml-auto -rotate-90 text-slate-500 }
+.quick-links .icon:last-child svg { @apply h-4 w-4 }

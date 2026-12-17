@@ -1,14 +1,7 @@
 @extends('layout')
 @section('content')
 @php($admin = auth()->user()->role->value === 'admin')
-<x-heading :title="$admin ? 'Dashboard Tata Usaha' : 'Beranda'">
-    @if($admin)
-        <a class="button" href="{{ route('requests.index',['status'=>'diajukan']) }}"><x-icon name="inbox" />Tinjau pengajuan</a>
-    @else
-        <a class="button" href="{{ route('requests.create') }}"><x-icon name="plus" />Ajukan surat</a>
-    @endif
-</x-heading>
-<p>Selamat datang, {{ auth()->user()->name }}.</p>
+<x-welcome :admin="$admin" />
 @if(!$admin && !empty($counts['perlu_revisi']))
     <p class="warning">Ada pengajuan yang perlu Anda perbaiki. <a href="{{ route('requests.index',['status'=>'perlu_revisi']) }}">Lihat revisi</a></p>
 @endif
@@ -20,15 +13,15 @@
         @endforeach
     </div>
 </section>
-<section class="panel">
+<section>
     <h2>Akses cepat</h2>
-    <div class="actions">
+    <nav class="quick-links" aria-label="Akses cepat">
         @foreach(($admin ? ['archive'=>'Arsip surat terbit','incoming.create'=>'Catat surat masuk','users.index'=>'Kelola pengguna'] : ['requests.index'=>'Riwayat pengajuan']) as $route=>$label)
-            <a class="button secondary" href="{{ route($route) }}">{{ $label }}<x-icon name="arrow-right" /></a>
+            <a href="{{ route($route) }}"><x-icon :name="['archive'=>'archive','incoming.create'=>'mail-open','users.index'=>'users','requests.index'=>'history'][$route]" />{{ $label }}<x-icon name="chevron-down" /></a>
         @endforeach
         @unless($admin)
-            <a class="button secondary" href="{{ route('requests.index',['status'=>'selesai']) }}">Surat terbit<x-icon name="arrow-right" /></a>
+            <a href="{{ route('requests.index',['status'=>'selesai']) }}"><x-icon name="files" />Surat terbit<x-icon name="chevron-down" /></a>
         @endunless
-    </div>
+    </nav>
 </section>
 @endsection
