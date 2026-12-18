@@ -113,6 +113,18 @@ fieldset { min-inline-size:0 }
 [aria-invalid=true] { border-color:#b91c1c!important }
 
 .table-action { @apply inline-flex items-center gap-2 min-h-10 }
+.request-detail { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-50 px-3 text-emerald-800 hover:bg-emerald-100 hover:no-underline }
+.request-detail svg { @apply h-4 w-4 }
+.detail-cell { @apply text-right }
+@media (min-width:640px) and (max-width:1023px) {
+    .request-list :is(th,td) { @apply px-2 }
+}
+@media (max-width:639px) {
+    .request-list tr { grid-template-columns:minmax(0,1fr) auto }
+    .request-list td { grid-column:1 / -1 }
+    .request-list td:nth-child(4) { grid-column:1; @apply self-center order-last }
+    .request-list .detail-cell { grid-column:2; @apply order-last }
+}
 .table-action svg { @apply w-4 h-4 }
 .account summary::-webkit-details-marker { display:none }
 @media(max-width:639px) {
