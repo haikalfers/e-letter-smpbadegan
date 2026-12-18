@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\RequestStatus;
 use App\Livewire\RequestTable;
+use App\Livewire\UserTable;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\User;
@@ -22,6 +23,18 @@ class AdministrationRegressionTest extends TestCase
         $type = LetterType::firstOrCreate(['slug' => $code], ['name' => $code, 'code' => $code, 'template' => '{{nama}}', 'fields_schema' => [], 'target_role' => 'siswa']);
 
         return app(RequestWorkflowService::class)->submit($owner, $owner, $type, [], static fn () => null);
+    }
+
+    public function test_user_table_displays_only_the_applicable_empty_message(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $category = 'Tidak ada akun dalam kategori ini.';
+        $filtered = 'Tidak ada akun yang sesuai. Coba reset filter.';
+
+        Livewire::test(UserTable::class)
+            ->assertSee($category)->assertDontSee($filtered)->assertDontSee('@else')
+            ->set('search', 'absent')
+            ->assertSee($filtered)->assertDontSee($category)->assertDontSee('@else');
     }
 
     public function test_deleted_identity_conflicts_offer_restore_only_for_deleted_users(): void
@@ -88,7 +101,7 @@ class AdministrationRegressionTest extends TestCase
             ->set('type', (string) $pending->letter_type_id)->assertDontSee($a->ticket_code);
         $rows = $this->get(route('reports', ['from' => '2030-01-01', 'until' => '2030-01-01']))->assertOk()->viewData('rows');
         $this->assertSame(2, $rows->total());
-        $this->assertSame(2, (int) $rows->firstWhere('status','selesai')->total);
-        $this->assertSame('B',$rows->firstWhere('status','diajukan')->type_name);
+        $this->assertSame(2, (int) $rows->firstWhere('status', 'selesai')->total);
+        $this->assertSame('B', $rows->firstWhere('status', 'diajukan')->type_name);
     }
 }

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { image, issueRequest, postForm, processRequest, submitRequest } from './request';
 import { loginAdmin, loginStudent } from './student';
 
@@ -28,7 +30,8 @@ test('FT-07 admin memproses, merevisi, menolak, menerbitkan dan memeriksa audit'
         expect(await downloaded.body()).toEqual(image.buffer);
         await processRequest(page, 'diproses');
         await expect(page.locator('main ol li').last()).toContainText('Diproses');
-        await processRequest(page, 'perlu_revisi', 'Perjelas keperluan');
+        const note = 'Perjelas keperluan dan tanggal kegiatan. '.repeat(6).trim();
+        await processRequest(page, 'perlu_revisi', note);
         await expect(page.locator('main ol li').last()).toContainText('Perlu revisi');
         await student.goto(revision);
         await expect(student.getByRole('button', { name: 'Batalkan pengajuan' })).toHaveCount(0);
@@ -44,6 +47,26 @@ test('FT-07 admin memproses, merevisi, menolak, menerbitkan dan memeriksa audit'
         await processRequest(page, 'diproses');
         await issueRequest(page);
         await expect(page.locator('main ol li').last()).toContainText('Selesai');
+
+        await student.goto(revision);
+        const events = student.locator('.activity-event');
+        const states = ['Diajukan', 'Diproses', 'Perlu revisi', 'Diajukan', 'Diproses', 'Selesai'];
+        await expect(events.locator('.badge')).toHaveText(states);
+        await expect(events.nth(2)).toContainText(note);
+        for (const [index, state] of states.entries()) {
+            const event = events.nth(index);
+            await expect(event.locator('.activity-marker svg')).toBeVisible();
+            await expect(event.locator('small')).toHaveText(new RegExp('^\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}.*' + (state === 'Diajukan' ? 'workflow' : 'admin') + '$'));
+        }
+        for (const [device, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844], ['narrow', 320, 740]] as const) {
+            await student.setViewportSize({ width, height });
+            expect(await student.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            if (process.env.ESURAT_SCREENSHOTS) {
+                const folder = join(process.env.ESURAT_SCREENSHOTS, device);
+                await mkdir(folder, { recursive: true });
+                await student.screenshot({ path: join(folder, 'request-timeline.png'), fullPage: true });
+            }
+        }
 
         await page.goto(rejected);
         await processRequest(page, 'ditolak');

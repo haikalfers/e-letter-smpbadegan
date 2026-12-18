@@ -35,6 +35,10 @@ test('FT-11 role, kepemilikan, lampiran, PDF dan operasi langsung', async ({ pag
         expect((await owner.request.get(attachment)).status()).toBe(200);
 
         for (const requester of [other, teacher]) {
+            await requester.goto('/pengajuan');
+            for (const privateRequest of [pending, issued]) {
+                await expect(requester.locator(`.request-list a[href="${privateRequest}"]`)).toHaveCount(0);
+            }
             for (const url of ['/admin', '/admin/users', '/admin/types', '/admin/arsip', '/admin/surat-masuk',
                 '/admin/surat-keluar', '/admin/rekap', '/admin/pengaturan', '/admin/log',
                 pending, issued, attachment, pdf, '/admin/surat/' + id + '/pratinjau']) {
