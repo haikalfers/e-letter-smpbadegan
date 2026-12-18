@@ -139,15 +139,16 @@ fieldset { min-inline-size:0 }
 }
 
 .identity { @apply flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 text-white }
-.welcome { @apply p-5 sm:px-8 sm:py-5 }
-.welcome .button { @apply mt-3 bg-white text-emerald-900 hover:bg-emerald-50 }
+.welcome { @apply flex-col items-start gap-3 p-5 sm:min-h-[152px] sm:flex-row sm:items-center sm:gap-4 sm:px-8 }
+.welcome > div { @apply sm:flex-1 }
+.welcome .button { @apply shrink-0 bg-white text-emerald-900 hover:bg-emerald-50 }
 .welcome .button:focus-visible { outline-color:white!important }
-.envelope-art { @apply pointer-events-none hidden w-48 shrink-0 sm:block }
-.guest main { @apply overflow-hidden rounded-2xl p-0 shadow-lg }
+.envelope-art { @apply pointer-events-none hidden w-32 shrink-0 md:block xl:w-48 }
+.guest main { @apply overflow-hidden space-y-0 rounded-2xl p-0 shadow-lg }
 .guest-brand { @apply rounded-none px-5 py-6 sm:px-8 }
 .guest-brand .brand,.guest-brand small { @apply text-white }
 .guest-brand .brand>span { @apply bg-white/15 }
-.guest-brand .envelope-art { @apply block w-20 }
+.guest-brand .envelope-art { @apply block w-24 sm:w-28 }
 .stat { @apply shadow-sm }
 .quick-links { @apply grid rounded-xl border border-slate-200 bg-white p-1 shadow-sm md:grid-flow-col md:auto-cols-fr }
 .quick-links a { @apply relative flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 font-semibold text-slate-800 hover:bg-emerald-50 hover:no-underline }
